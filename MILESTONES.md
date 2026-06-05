@@ -31,4 +31,4 @@
 - Prepared a 24-task fixed-policy expansion run to test whether the result holds beyond the minimum subset.
 
 ## Stop Justification
-- Not stopped. Core claim is reached on the minimum subset; a broader fixed-policy HumanEval run is being submitted.
+- Completed at milestone `core_claim`.
