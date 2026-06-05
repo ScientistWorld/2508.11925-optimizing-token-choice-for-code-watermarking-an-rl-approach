@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Continuation after the orphaned test-node job: reuse the existing SFT policy and baseline artifact, run one small CodeTracer RL step, generate watermarked HumanEval outputs, and evaluate both artifacts."
+notes: "Retry after fixing Qwen tokenizer/model vocabulary mismatch: reuse existing SFT policy and baseline artifact, run one small CodeTracer RL step, generate watermarked HumanEval outputs, and evaluate both artifacts."

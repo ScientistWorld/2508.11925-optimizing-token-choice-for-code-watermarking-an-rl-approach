@@ -11,6 +11,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from data.humaneval import build_prompt, evaluate_completion, load_humaneval, trim_completion
 from method.codetracer import (
+    align_mask_to_vocab,
     detect_ids,
     green_mask_from_logits,
     load_policy,
@@ -36,7 +37,8 @@ def replay_logprobs(model, policy, tokenizer, full_ids: list[int], prompt_len: i
         switch_prob = torch.sigmoid(switch_logit)
         hard_switch = (switch_prob > cfg.switch_threshold).float()
         switch_st = hard_switch + switch_prob - switch_prob.detach()
-        green_mask = green_mask_from_logits(green_logits, cfg.gamma).float()
+        green_mask = green_mask_from_logits(green_logits, cfg.gamma)
+        green_mask = align_mask_to_vocab(green_mask, base_logits.shape[-1]).float()
         modified = base_logits + switch_st.unsqueeze(-1) * cfg.delta * green_mask
         logprobs.append(F.log_softmax(modified, dim=-1)[0, token_id])
         if hard_switch.item() < 0.5:

@@ -7,7 +7,14 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from data.humaneval import build_prompt, evaluate_completion, load_humaneval, trim_completion
-from method.codetracer import detect_ids, green_mask_from_logits, load_policy, pad_context, write_jsonl
+from method.codetracer import (
+    align_mask_to_vocab,
+    detect_ids,
+    green_mask_from_logits,
+    load_policy,
+    pad_context,
+    write_jsonl,
+)
 
 
 @torch.no_grad()
@@ -24,6 +31,7 @@ def sample_one(model, tokenizer, prompt: str, policy, mode: str, max_new_tokens:
             switch_logit, green_logits = policy(torch.tensor([ctx], device=model.device))
             if torch.sigmoid(switch_logit).item() > policy.cfg.switch_threshold:
                 mask = green_mask_from_logits(green_logits, policy.cfg.gamma)
+                mask = align_mask_to_vocab(mask, logits.shape[-1])
                 logits = logits.clone()
                 logits[mask] += policy.cfg.delta
         probs = torch.softmax(logits / 1.0, dim=-1)

@@ -73,6 +73,23 @@ def green_mask_from_logits(green_logits: torch.Tensor, gamma: float) -> torch.Te
     return mask
 
 
+def align_mask_to_vocab(mask: torch.Tensor, vocab_size: int) -> torch.Tensor:
+    """Match a policy mask to the model logit dimension.
+
+    Some HuggingFace causal LMs pad their output embeddings beyond the tokenizer
+    vocabulary. CodeTracer's learned policy only covers tokenizer ids; padded
+    model-only rows should remain ungreen.
+    """
+    current = mask.shape[-1]
+    if current == vocab_size:
+        return mask
+    if current > vocab_size:
+        return mask[..., :vocab_size]
+    pad_shape = (*mask.shape[:-1], vocab_size - current)
+    padding = torch.zeros(pad_shape, dtype=mask.dtype, device=mask.device)
+    return torch.cat([mask, padding], dim=-1)
+
+
 def z_score(green_count: int, total: int, gamma: float) -> float:
     if total <= 0:
         return 0.0
@@ -94,7 +111,8 @@ def detect_ids(policy: WatermarkPolicy, token_ids: list[int], pad_id: int, devic
             continue
         mask = green_mask_from_logits(green_logits, cfg.gamma)[0]
         wm_positions += 1
-        green_count += int(mask[token_id].item())
+        if 0 <= token_id < mask.shape[0]:
+            green_count += int(mask[token_id].item())
     z = z_score(green_count, wm_positions, cfg.gamma)
     return {
         "z_score": z,
