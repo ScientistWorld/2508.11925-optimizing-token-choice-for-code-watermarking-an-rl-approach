@@ -13,8 +13,31 @@
 # Usage:
 #   bash scripts/baseline.sh <name>
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run baseline
+mkdir -p checkpoints
+
+if [ ! -e checkpoints/codetracer_policy.pt ]; then
+  python -m method.train_policy \
+    --model data/downloads/Qwen2.5-1.5B-Instruct \
+    --out checkpoints/codetracer_policy.pt \
+    --steps "${SFT_STEPS:-40}" \
+    --problems "${TRAIN_PROBLEMS:-40}" \
+    --batch-size "${SFT_BATCH_SIZE:-32}" \
+    --d-model "${POLICY_D_MODEL:-128}" \
+    --layers "${POLICY_LAYERS:-2}" \
+    --heads "${POLICY_HEADS:-4}" \
+    --ff-dim "${POLICY_FF_DIM:-512}"
+fi
+
+python -m method.generate \
+  --model data/downloads/Qwen2.5-1.5B-Instruct \
+  --policy checkpoints/codetracer_policy.pt \
+  --mode base \
+  --out checkpoints/base_humaneval.jsonl \
+  --problems "${EVAL_PROBLEMS:-24}" \
+  --max-new-tokens "${MAX_NEW_TOKENS:-128}"
+
+bash scripts/evaluate.sh

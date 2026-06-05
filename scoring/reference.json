@@ -1,0 +1,55 @@
+{
+  "experiments": {
+    "humaneval_core": {
+      "description": "HumanEval Python code generation with functionality and watermark detection metrics from the paper's main benchmark.",
+      "weight": 0.7,
+      "primary_metric": "auroc",
+      "metrics": {
+        "pass_at_1": {"higher_is_better": true, "coefficient": 0.8},
+        "pass_at_10": {"higher_is_better": true, "coefficient": 0.2},
+        "auroc": {"higher_is_better": true, "coefficient": 1.0},
+        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5}
+      },
+      "results": {
+        "base": {"type": "baseline", "pass_at_1": 65.42, "pass_at_10": 79.17},
+        "WLLM": {"type": "baseline", "pass_at_1": 58.05, "pass_at_10": 70.35, "auroc": 70.17, "tpr_at_60_fpr": 20.73},
+        "EXP-edit": {"type": "baseline", "pass_at_1": 59.29, "pass_at_10": 72.41, "auroc": 66.50, "tpr_at_60_fpr": 25.61},
+        "SWEET": {"type": "baseline", "pass_at_1": 60.46, "pass_at_10": 74.11, "auroc": 76.24, "tpr_at_60_fpr": 27.44},
+        "codetracer": {"type": "proposed", "pass_at_1": 62.65, "pass_at_10": 77.11, "auroc": 77.71, "tpr_at_60_fpr": 32.32}
+      }
+    },
+    "mbpp_core": {
+      "description": "MBPP Python code generation with functionality and watermark detection metrics from the paper's main benchmark.",
+      "weight": 0.2,
+      "primary_metric": "auroc",
+      "metrics": {
+        "pass_at_1": {"higher_is_better": true, "coefficient": 0.8},
+        "pass_at_10": {"higher_is_better": true, "coefficient": 0.2},
+        "auroc": {"higher_is_better": true, "coefficient": 1.0},
+        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5}
+      },
+      "results": {
+        "base": {"type": "baseline", "pass_at_1": 43.35, "pass_at_10": 51.65},
+        "WLLM": {"type": "baseline", "pass_at_1": 39.66, "pass_at_10": 47.22, "auroc": 76.44, "tpr_at_60_fpr": 27.80},
+        "EXP-edit": {"type": "baseline", "pass_at_1": 40.16, "pass_at_10": 50.25, "auroc": 51.22, "tpr_at_60_fpr": 10.60},
+        "SWEET": {"type": "baseline", "pass_at_1": 39.64, "pass_at_10": 47.47, "auroc": 77.24, "tpr_at_60_fpr": 24.80},
+        "codetracer": {"type": "proposed", "pass_at_1": 42.10, "pass_at_10": 52.01, "auroc": 78.42, "tpr_at_60_fpr": 31.60}
+      }
+    },
+    "ablation_rewards": {
+      "description": "Reward-component ablation showing that both outcome-level and process-level rewards support detection performance.",
+      "weight": 0.1,
+      "primary_metric": "auroc",
+      "metrics": {
+        "pass_at_1": {"higher_is_better": true, "coefficient": 0.5},
+        "auroc": {"higher_is_better": true, "coefficient": 1.0},
+        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5}
+      },
+      "results": {
+        "codetracer": {"type": "proposed", "pass_at_1": 60.82, "auroc": 82.95, "tpr_at_60_fpr": 46.34},
+        "without_process_advantage": {"type": "proposed", "pass_at_1": 61.15, "auroc": 75.11, "tpr_at_60_fpr": 30.29},
+        "without_outcome_advantage": {"type": "proposed", "pass_at_1": 60.34, "auroc": 79.52, "tpr_at_60_fpr": 34.91}
+      }
+    }
+  }
+}
