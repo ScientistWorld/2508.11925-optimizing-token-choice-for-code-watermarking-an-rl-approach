@@ -3,11 +3,11 @@
     "humaneval_core": {
       "results": {
         "base": {
-          "pass_at_1": 0.0
+          "pass_at_1": 41.666666666666664
         },
         "codetracer": {
-          "pass_at_1": 0.0,
-          "auroc": 91.66666666666666,
+          "pass_at_1": 25.0,
+          "auroc": 92.01388888888889,
           "tpr_at_60_fpr": 100.0
         }
       }
