@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: none
-notes: "GPU smoke test for the scaled CodeTracer pipeline: SFT proxy, short reward optimization, baseline and watermarked HumanEval generation, and artifact-based evaluation."
+notes: "Continuation after the orphaned test-node job: reuse the existing SFT policy and baseline artifact, run one small CodeTracer RL step, generate watermarked HumanEval outputs, and evaluate both artifacts."
