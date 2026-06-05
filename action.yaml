@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: none
-notes: "Retry after fixing Qwen tokenizer/model vocabulary mismatch: reuse existing SFT policy and baseline artifact, run one small CodeTracer RL step, generate watermarked HumanEval outputs, and evaluate both artifacts."
+milestone: method_runs
+notes: "Regenerate baseline and CodeTracer HumanEval artifacts after fixing completion indentation; force generation on 12 tasks with the existing policy and one small RL step, then evaluate for core-claim viability."

@@ -4,7 +4,6 @@ import io
 import json
 import multiprocessing as mp
 import signal
-import textwrap
 from pathlib import Path
 
 
@@ -67,7 +66,7 @@ def evaluate_completion(problem: dict, completion: str, timeout: float = 8.0) ->
 
 def trim_completion(text: str) -> str:
     """Stop at common prompt boundaries while preserving valid function bodies."""
-    stops = ["\n\n\n", "\nclass ", "\ndef ", "\nif __name__"]
+    stops = ["\n\n\n", "\nclass ", "\ndef ", "\nif __name__", "\n```"]
     end = len(text)
     for stop in stops:
         pos = text.find(stop)
@@ -76,4 +75,4 @@ def trim_completion(text: str) -> str:
     trimmed = text[:end]
     if trimmed and not trimmed.endswith("\n"):
         trimmed += "\n"
-    return textwrap.dedent(trimmed)
+    return trimmed
