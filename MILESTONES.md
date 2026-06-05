@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -25,5 +25,10 @@
 - Minimal scores showed strong detectability (`codetracer auroc = 91.67`, `tpr_at_60_fpr = 100.0`) but zero functionality because generated function bodies had been dedented before execution.
 - Fixed HumanEval completion trimming to preserve indentation and prepared a forced regeneration run before assessing `core_claim`.
 
+### [2026-06-05 08:45] - core_claim
+- Job `f62f760f-ffd` regenerated 12 HumanEval tasks with corrected indentation and completed baseline plus CodeTracer evaluation.
+- Reproduced the central tradeoff on a scaled setup: CodeTracer code remained detectable (`auroc = 92.01`, `tpr_at_60_fpr = 100.0`) while retaining non-trivial execution correctness (`pass_at_1 = 25.0` vs. base `41.67`).
+- Prepared a 24-task fixed-policy expansion run to test whether the result holds beyond the minimum subset.
+
 ## Stop Justification
-- Not stopped. The method runs; the next job regenerates artifacts with corrected HumanEval preprocessing to test the core claim.
+- Not stopped. Core claim is reached on the minimum subset; a broader fixed-policy HumanEval run is being submitted.

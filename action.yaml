@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Regenerate baseline and CodeTracer HumanEval artifacts after fixing completion indentation; force generation on 12 tasks with the existing policy and one small RL step, then evaluate for core-claim viability."
+milestone: core_claim
+notes: "Broader fixed-policy HumanEval evaluation after reaching core_claim: force-regenerate 24 baseline and CodeTracer tasks with RL_STEPS=0, then evaluate whether detectability and non-trivial pass rate hold beyond the 12-task subset."
