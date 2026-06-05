@@ -4,6 +4,11 @@
       "results": {
         "base": {
           "pass_at_1": 0.0
+        },
+        "codetracer": {
+          "pass_at_1": 0.0,
+          "auroc": 91.66666666666666,
+          "tpr_at_60_fpr": 100.0
         }
       }
     }
