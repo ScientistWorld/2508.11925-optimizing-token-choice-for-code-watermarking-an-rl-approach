@@ -19,7 +19,7 @@ cd /home/user
 
 mkdir -p checkpoints
 
-if [ ! -e checkpoints/codetracer_policy.pt ]; then
+if [ "${FORCE_TRAIN:-0}" = "1" ] || [ ! -e checkpoints/codetracer_policy.pt ]; then
   python -m method.train_policy \
     --model data/downloads/Qwen2.5-1.5B-Instruct \
     --out checkpoints/codetracer_policy.pt \
@@ -30,14 +30,20 @@ if [ ! -e checkpoints/codetracer_policy.pt ]; then
     --layers "${POLICY_LAYERS:-2}" \
     --heads "${POLICY_HEADS:-4}" \
     --ff-dim "${POLICY_FF_DIM:-512}"
+else
+  echo "Using existing checkpoints/codetracer_policy.pt"
 fi
 
-python -m method.generate \
-  --model data/downloads/Qwen2.5-1.5B-Instruct \
-  --policy checkpoints/codetracer_policy.pt \
-  --mode base \
-  --out checkpoints/base_humaneval.jsonl \
-  --problems "${EVAL_PROBLEMS:-24}" \
-  --max-new-tokens "${MAX_NEW_TOKENS:-128}"
+if [ "${FORCE_GENERATE:-0}" = "1" ] || [ ! -e checkpoints/base_humaneval.jsonl ]; then
+  python -m method.generate \
+    --model data/downloads/Qwen2.5-1.5B-Instruct \
+    --policy checkpoints/codetracer_policy.pt \
+    --mode base \
+    --out checkpoints/base_humaneval.jsonl \
+    --problems "${EVAL_PROBLEMS:-24}" \
+    --max-new-tokens "${MAX_NEW_TOKENS:-128}"
+else
+  echo "Using existing checkpoints/base_humaneval.jsonl"
+fi
 
 bash scripts/evaluate.sh

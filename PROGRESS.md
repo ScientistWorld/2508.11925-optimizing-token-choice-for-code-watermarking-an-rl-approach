@@ -8,16 +8,21 @@
 
 ## Results
 
-- No compute-node results yet. The first submitted job will smoke-test the full HumanEval loop and write `scoring/scores.json`.
+- Job `8d5a56f7-804` completed partially before cluster orphaning. It trained an initial SFT policy checkpoint and generated 12 unwatermarked HumanEval baseline outputs.
+- Current validated baseline score artifact: `humaneval_core/base pass_at_1 = 0.0` on the small smoke subset. This is not a paper-quality baseline result, but it verifies that artifacts flow through `scripts/evaluate.sh`.
+- The proposed CodeTracer run has not completed yet; `method_runs` is not claimed.
 
 ## Remaining
 
 - Run the submitted job, inspect `scores.json`, and iterate if detectability or functionality is broken.
+- Complete a minimal CodeTracer watermarked run with one RL step and a small HumanEval subset, then inspect AUROC/TPR and functionality.
 - Expand beyond the minimal HumanEval smoke run toward larger HumanEval coverage, MBPP, and reward ablations if budget allows.
 
 ## Issues
 
 - The anonymous code URL in the paper is inaccessible. A public GitHub repository with the same name was inspected but is for agent trajectory diagnosis, not this watermarking paper, so it was not used.
+- The first GPU test job was killed with `[hive] Job orphaned: node reassigned to a newer running job` after baseline generation. Scripts now reuse completed artifacts to avoid repeating that work.
+- The initial evaluator wrote diagnostic fields into `scores.json`, which violated the reference metric schema. It now writes only declared metrics and uses pure-Python AUROC/TPR calculations.
 
 ## Deviations from Paper
 

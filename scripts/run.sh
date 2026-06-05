@@ -14,9 +14,11 @@ set -euo pipefail
 cd /home/user
 
 export SFT_STEPS="${SFT_STEPS:-30}"
-export RL_STEPS="${RL_STEPS:-3}"
-export EVAL_PROBLEMS="${EVAL_PROBLEMS:-12}"
-export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-96}"
+export RL_STEPS="${RL_STEPS:-1}"
+export RL_GROUP_SIZE="${RL_GROUP_SIZE:-1}"
+export RL_PROBLEMS="${RL_PROBLEMS:-1}"
+export EVAL_PROBLEMS="${EVAL_PROBLEMS:-4}"
+export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-64}"
 export POLICY_D_MODEL="${POLICY_D_MODEL:-128}"
 export POLICY_LAYERS="${POLICY_LAYERS:-2}"
 export POLICY_HEADS="${POLICY_HEADS:-4}"

@@ -4,9 +4,6 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
-from sklearn.metrics import roc_auc_score, roc_curve
-
 
 def read_jsonl(path: Path):
     rows = []
@@ -17,10 +14,43 @@ def read_jsonl(path: Path):
     return rows
 
 
+def roc_auc(labels, scores):
+    order = sorted(range(len(scores)), key=lambda i: scores[i])
+    ranks = [0.0] * len(scores)
+    i = 0
+    while i < len(order):
+        j = i + 1
+        while j < len(order) and scores[order[j]] == scores[order[i]]:
+            j += 1
+        avg_rank = (i + 1 + j) / 2.0
+        for k in range(i, j):
+            ranks[order[k]] = avg_rank
+        i = j
+
+    positives = [idx for idx, label in enumerate(labels) if label == 1]
+    negatives = [idx for idx, label in enumerate(labels) if label == 0]
+    if not positives or not negatives:
+        return 0.0
+    rank_sum_pos = sum(ranks[idx] for idx in positives)
+    n_pos = len(positives)
+    n_neg = len(negatives)
+    return (rank_sum_pos - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)
+
+
 def tpr_at_fpr(labels, scores, target_fpr=0.60):
-    fpr, tpr, _ = roc_curve(labels, scores)
-    valid = tpr[fpr <= target_fpr]
-    return float(valid.max()) if len(valid) else 0.0
+    n_pos = sum(1 for label in labels if label == 1)
+    n_neg = sum(1 for label in labels if label == 0)
+    if n_pos == 0 or n_neg == 0:
+        return 0.0
+
+    best_tpr = 0.0
+    for threshold in sorted(set(scores), reverse=True):
+        tp = sum(1 for label, score in zip(labels, scores) if label == 1 and score >= threshold)
+        fp = sum(1 for label, score in zip(labels, scores) if label == 0 and score >= threshold)
+        fpr = fp / n_neg
+        if fpr <= target_fpr:
+            best_tpr = max(best_tpr, tp / n_pos)
+    return best_tpr
 
 
 def main():
@@ -44,20 +74,21 @@ def main():
     for method, group in by_method.items():
         results[method] = {
             "pass_at_1": 100.0 * sum(bool(r["passed"]) for r in group) / len(group),
-            "mean_z_score": float(np.mean([r.get("z_score", 0.0) for r in group])),
-            "mean_green_fraction": float(np.mean([r.get("green_fraction", 0.0) for r in group])),
-            "n_samples": len(group),
         }
 
     labels = [int(r["label"]) for r in rows]
     scores = [float(r.get("z_score", 0.0)) for r in rows]
     if len(set(labels)) == 2:
         detection = {
-            "auroc": 100.0 * float(roc_auc_score(labels, scores)),
+            "auroc": 100.0 * float(roc_auc(labels, scores)),
             "tpr_at_60_fpr": 100.0 * tpr_at_fpr(labels, scores, 0.60),
         }
-        for method in results:
-            results[method].update(detection)
+        # Detection is a two-class comparison between unwatermarked and
+        # watermarked artifacts. Attach it to the positive-label method so
+        # scores.json mirrors the paper's proposed-method result.
+        for method, group in by_method.items():
+            if any(int(r["label"]) == 1 for r in group):
+                results[method].update(detection)
 
     payload = {"experiments": {"humaneval_core": {"results": results}}}
     out = Path(args.out)

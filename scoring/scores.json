@@ -3,10 +3,7 @@
     "humaneval_core": {
       "results": {
         "base": {
-          "pass_at_1": 0.0,
-          "mean_z_score": 2.1319982766876064,
-          "mean_green_fraction": 0.6600167342720921,
-          "n_samples": 12
+          "pass_at_1": 0.0
         }
       }
     }
