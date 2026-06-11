@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Rerun reward-component ablations with one shared SFT initialization and a larger scaled budget; core HumanEval/MBPP artifacts remain validated."
+notes: "Rerun reward-component ablations with shared SFT initialization and GRPO group size 4 to test whether outcome advantage separates; core HumanEval/MBPP artifacts remain validated."

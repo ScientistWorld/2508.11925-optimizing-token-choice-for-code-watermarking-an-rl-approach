@@ -35,5 +35,10 @@
 - The 16-task reward-ablation run was inconclusive: full CodeTracer `auroc = 58.59`, without process advantage `auroc = 58.98`, and without outcome advantage `auroc = 58.59`; `secondary_claims` is therefore not claimed.
 - Fixed the ablation scoring schema so the unwatermarked base artifacts are used as the detector negative class but not reported as a paper ablation method.
 
+### [2026-06-11 11:44] - core_claim_plus
+- Job `e815bc71-93d` completed the shared-SFT, larger-budget reward ablation and passed `python validate.py --compare`.
+- The ablation now partially supports the process-reward contribution: full CodeTracer `pass_at_1 = 37.50`, `auroc = 61.11`, `tpr_at_60_fpr = 66.67`; without process advantage `pass_at_1 = 37.50`, `auroc = 58.68`, `tpr_at_60_fpr = 62.50`.
+- The without-outcome-advantage variant remained identical to full CodeTracer on the scored slice, so `secondary_claims` is still not claimed. A follow-up job increases GRPO group size to test the outcome-advantage signal directly.
+
 ## Stop Justification
 - Active reproduction remains in progress; no stop signal has been issued.
