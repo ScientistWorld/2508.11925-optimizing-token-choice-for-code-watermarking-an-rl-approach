@@ -231,6 +231,7 @@ def main():
                     results[method].update(
                         {
                             "auroc": 100.0 * float(roc_auc(labels, scores)),
+                            "tpr_at_10_fpr": 100.0 * tpr_at_fpr(labels, scores, 0.10),
                             "tpr_at_60_fpr": 100.0 * tpr_at_fpr(labels, scores, 0.60),
                         }
                     )

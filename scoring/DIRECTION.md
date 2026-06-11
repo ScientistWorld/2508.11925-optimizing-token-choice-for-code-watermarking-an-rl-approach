@@ -4,10 +4,10 @@
 This benchmark studies attribution of generated code under functional constraints. The goal is to make protected code statistically identifiable without making the code fail tests or requiring privileged generation context during detection.
 
 ## Core Contribution
-Work should remain in adaptive in-generation watermarking for code. Improvements should concern how a lightweight watermarking component decides where and how to bias token choices while preserving program behavior.
+Work should remain in adaptive in-generation attribution for code. Improvements should make generated code easier to identify after release while preserving program behavior and avoiding privileged detector inputs.
 
 ## Approach Scope
-Methods may redesign the watermark policy architecture, discrete token-selection relaxation, reward formulation, training schedule, or selective application rule. They must still produce protected code during autoregressive generation and a detector that scores released code artifacts.
+Methods may change the protection mechanism, training process, detector calibration, or generation-time decision rules. They must still produce protected code during autoregressive generation and a detector that scores released code artifacts.
 
 ## Out of Bounds
 - Replacing watermarking with post-hoc classification of code authorship.
