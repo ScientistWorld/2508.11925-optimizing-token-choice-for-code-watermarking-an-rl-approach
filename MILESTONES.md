@@ -29,5 +29,11 @@
 - Advanced to `core_claim_plus`: HumanEval remains non-trivial with base `pass_at_1 = 41.67`, CodeTracer `pass_at_1 = 37.50`, `auroc = 60.59`, and `tpr_at_60_fpr = 62.50`; MBPP now has base and CodeTracer `pass_at_1 = 12.50`, CodeTracer `auroc = 56.68`, and `tpr_at_60_fpr = 62.50`.
 - Added a reward-ablation job path for the next submission; `secondary_claims` is not claimed until ablation artifacts finish and validate.
 
+### [2026-06-11 11:18] - core_claim_plus
+- Job `e7b77573-82b` completed the full scaled pipeline plus reward ablations without runtime errors.
+- HumanEval and MBPP core scores remain validated, preserving `core_claim_plus`.
+- The 16-task reward-ablation run was inconclusive: full CodeTracer `auroc = 58.59`, without process advantage `auroc = 58.98`, and without outcome advantage `auroc = 58.59`; `secondary_claims` is therefore not claimed.
+- Fixed the ablation scoring schema so the unwatermarked base artifacts are used as the detector negative class but not reported as a paper ablation method.
+
 ## Stop Justification
 - Active reproduction remains in progress; no stop signal has been issued.

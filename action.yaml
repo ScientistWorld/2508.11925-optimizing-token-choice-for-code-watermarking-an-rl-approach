@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Run the full scaled HumanEval/MBPP reproduction plus reward-component ablations to test the secondary ablation claim."
+notes: "Rerun reward-component ablations with one shared SFT initialization and a larger scaled budget; core HumanEval/MBPP artifacts remain validated."

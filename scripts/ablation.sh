@@ -19,16 +19,12 @@ RL_PROBLEMS_ABLATION="${ABLATION_RL_PROBLEMS:-6}"
 GROUP_SIZE_ABLATION="${ABLATION_RL_GROUP_SIZE:-2}"
 EVAL_PROBLEMS_ABLATION="${ABLATION_EVAL_PROBLEMS:-16}"
 MAX_TOKENS_ABLATION="${ABLATION_MAX_NEW_TOKENS:-128}"
+SFT_POLICY_ABLATION="${ABLATION_SFT_POLICY:-checkpoints/ablation_sft_policy.pt}"
 
-run_variant() {
-  local method_name="$1"
-  local policy_path="$2"
-  local out_path="$3"
-  shift 3
-
+train_shared_sft() {
   python -m method.train_policy \
     --model "${MODEL}" \
-    --out "${policy_path}" \
+    --out "${SFT_POLICY_ABLATION}" \
     --steps "${SFT_STEPS_ABLATION}" \
     --problems "${TRAIN_PROBLEMS_ABLATION}" \
     --batch-size "${SFT_BATCH_SIZE:-32}" \
@@ -36,6 +32,15 @@ run_variant() {
     --layers "${POLICY_LAYERS:-2}" \
     --heads "${POLICY_HEADS:-4}" \
     --ff-dim "${POLICY_FF_DIM:-512}"
+}
+
+run_variant() {
+  local method_name="$1"
+  local policy_path="$2"
+  local out_path="$3"
+  shift 3
+
+  cp "${SFT_POLICY_ABLATION}" "${policy_path}"
 
   python -m method.rl_train \
     --model "${MODEL}" \
@@ -65,7 +70,9 @@ rm -f checkpoints/codetracer_ablation_humaneval.jsonl
 rm -f checkpoints/without_process_advantage_humaneval.jsonl
 rm -f checkpoints/without_outcome_advantage_humaneval.jsonl
 rm -f checkpoints/without_process_humaneval.jsonl checkpoints/without_outcome_humaneval.jsonl
+rm -f "${SFT_POLICY_ABLATION}"
 
+train_shared_sft
 run_variant codetracer checkpoints/ablation_codetracer_policy.pt checkpoints/codetracer_ablation_humaneval.jsonl
 python -m method.generate \
   --model "${MODEL}" \

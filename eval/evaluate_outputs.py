@@ -142,6 +142,7 @@ def main():
     ap.add_argument("--negative-method", default="base")
     ap.add_argument("--policy", default="checkpoints/codetracer_policy.pt")
     ap.add_argument("--tokenizer", default="data/downloads/Qwen2.5-1.5B-Instruct")
+    ap.add_argument("--reference", default="scoring/reference.json")
     args = ap.parse_args()
 
     policy_path = Path(args.policy)
@@ -166,6 +167,13 @@ def main():
     if not rows:
         raise SystemExit("No output artifacts found to evaluate.")
 
+    reference_results: dict[str, set[str]] = {}
+    reference_path = Path(args.reference)
+    if reference_path.exists():
+        reference_payload = json.loads(reference_path.read_text(encoding="utf-8"))
+        for exp_name, exp_data in reference_payload.get("experiments", {}).items():
+            reference_results[exp_name] = set(exp_data.get("results", {}).keys())
+
     payload = {"experiments": {}}
     by_experiment = {}
     for row in rows:
@@ -178,6 +186,8 @@ def main():
         for row in exp_rows:
             by_method.setdefault(row["method"], []).append(row)
         for method, group in by_method.items():
+            if reference_results.get(experiment) and method not in reference_results[experiment]:
+                continue
             results[method] = {
                 "pass_at_1": 100.0 * sum(evaluate_row_pass(r, problem_index) for r in group) / len(group),
             }
@@ -189,6 +199,8 @@ def main():
             ]
             for method, group in by_method.items():
                 if method == args.negative_method:
+                    continue
+                if method not in results:
                     continue
                 method_policy = next((str(r["detector_policy"]) for r in group if r.get("detector_policy")), None)
                 labels = [0] * len(negative_rows) + [1] * len(group)
