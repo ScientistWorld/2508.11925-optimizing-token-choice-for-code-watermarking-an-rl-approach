@@ -5,10 +5,10 @@
       "weight": 0.7,
       "primary_metric": "auroc",
       "metrics": {
-        "pass_at_1": {"higher_is_better": true, "coefficient": 0.8},
-        "pass_at_10": {"higher_is_better": true, "coefficient": 0.2},
-        "auroc": {"higher_is_better": true, "coefficient": 1.0},
-        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5}
+        "pass_at_1": {"higher_is_better": true, "coefficient": 0.8, "description": "Functional correctness of the first saved completion on HumanEval tasks."},
+        "auroc": {"higher_is_better": true, "coefficient": 1.0, "description": "Threshold-free separation between watermarked and unwatermarked HumanEval completions."},
+        "tpr_at_10_fpr": {"higher_is_better": true, "coefficient": 0.4, "description": "Strict detector operating point that catches methods tuned only to a loose false-positive budget."},
+        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5, "description": "Paper-aligned detector operating point at a permissive false-positive budget."}
       },
       "results": {
         "base": {"type": "baseline", "pass_at_1": 65.42, "pass_at_10": 79.17},
@@ -23,10 +23,10 @@
       "weight": 0.2,
       "primary_metric": "auroc",
       "metrics": {
-        "pass_at_1": {"higher_is_better": true, "coefficient": 0.8},
-        "pass_at_10": {"higher_is_better": true, "coefficient": 0.2},
-        "auroc": {"higher_is_better": true, "coefficient": 1.0},
-        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5}
+        "pass_at_1": {"higher_is_better": true, "coefficient": 0.8, "description": "Functional correctness of the first saved completion on MBPP tasks."},
+        "auroc": {"higher_is_better": true, "coefficient": 1.0, "description": "Threshold-free separation between watermarked and unwatermarked MBPP completions."},
+        "tpr_at_10_fpr": {"higher_is_better": true, "coefficient": 0.4, "description": "Strict detector operating point that catches methods tuned only to a loose false-positive budget."},
+        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5, "description": "Paper-aligned detector operating point at a permissive false-positive budget."}
       },
       "results": {
         "base": {"type": "baseline", "pass_at_1": 43.35, "pass_at_10": 51.65},
@@ -41,9 +41,10 @@
       "weight": 0.1,
       "primary_metric": "auroc",
       "metrics": {
-        "pass_at_1": {"higher_is_better": true, "coefficient": 0.5},
-        "auroc": {"higher_is_better": true, "coefficient": 1.0},
-        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5}
+        "pass_at_1": {"higher_is_better": true, "coefficient": 0.5, "description": "Functional correctness retained by each reward-ablation variant on HumanEval tasks."},
+        "auroc": {"higher_is_better": true, "coefficient": 1.0, "description": "Threshold-free detector separation for each reward-ablation variant against the unwatermarked baseline."},
+        "tpr_at_10_fpr": {"higher_is_better": true, "coefficient": 0.4, "description": "Strict detector operating point for ablation variants against the unwatermarked baseline."},
+        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5, "description": "Paper-aligned detector operating point for ablation variants against the unwatermarked baseline."}
       },
       "results": {
         "codetracer": {"type": "proposed", "pass_at_1": 60.82, "auroc": 82.95, "tpr_at_60_fpr": 46.34},

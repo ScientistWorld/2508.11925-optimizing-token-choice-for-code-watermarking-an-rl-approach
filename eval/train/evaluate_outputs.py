@@ -178,6 +178,17 @@ def choose_negative_method(by_method: dict[str, list[dict]], requested: str | No
     return labeled_negative[0] if len(labeled_negative) == 1 else None
 
 
+def require_task_coverage(by_method: dict[str, list[dict]], experiment: str) -> None:
+    expected_task_ids = {str(row.get("task_id")) for group in by_method.values() for row in group}
+    for method, group in sorted(by_method.items()):
+        method_task_ids = {str(row.get("task_id")) for row in group}
+        missing = sorted(expected_task_ids - method_task_ids)
+        if missing:
+            preview = ", ".join(missing[:5])
+            suffix = "" if len(missing) <= 5 else f", ... ({len(missing)} total)"
+            raise SystemExit(f"Missing {SLICE} artifacts for {experiment}/{method}: {preview}{suffix}")
+
+
 def score_rows(rows: list[dict], negative_method: str | None, detector, detector_cls, tokenizer_path: Path) -> dict:
     payload = {"experiments": {}}
     by_experiment: dict[str, list[dict]] = {}
@@ -190,6 +201,7 @@ def score_rows(rows: list[dict], negative_method: str | None, detector, detector
         problem_index = load_problem_index(experiment)
         for row in exp_rows:
             by_method.setdefault(str(row["method"]), []).append(row)
+        require_task_coverage(by_method, experiment)
 
         results = {}
         for method, group in sorted(by_method.items()):
@@ -235,6 +247,7 @@ def score_rows(rows: list[dict], negative_method: str | None, detector, detector
                     results[method].update(
                         {
                             "auroc": 100.0 * float(roc_auc(labels, scores)),
+                            "tpr_at_10_fpr": 100.0 * tpr_at_fpr(labels, scores, 0.10),
                             "tpr_at_60_fpr": 100.0 * tpr_at_fpr(labels, scores, 0.60),
                         }
                     )
