@@ -46,4 +46,4 @@
 - This run supports the TPR-side reward-ablation trend but not the paper's AUROC-primary ordering, so the final milestone remains `core_claim_plus`.
 
 ## Stop Justification
-- Stopped at `core_claim_plus` after validating the central CodeTracer watermark/functionality tradeoff on HumanEval and MBPP. Two follow-up ablation jobs produced valid artifacts but did not cleanly reproduce the paper's AUROC-primary secondary reward-ablation ordering, so `secondary_claims` is not claimed.
+- Completed at milestone `core_claim_plus`.
