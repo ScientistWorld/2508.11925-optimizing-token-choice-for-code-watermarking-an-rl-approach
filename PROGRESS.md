@@ -21,6 +21,7 @@
 - Final status is `core_claim`: CodeTracer's actual selective token-biasing and detector pipeline produces a strong artifact-only watermark signal while retaining substantial functional correctness on the scaled HumanEval evaluation.
 - Continuation audit reran `bash scripts/evaluate.sh` and `python validate.py --compare` after evaluator hardening. Scores were unchanged: base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.5`, `auroc = 91.67`, and `tpr_at_60_fpr = 100.0`.
 - 2026-06-11 continuation prepared MBPP expansion: verified the official Google Research `sanitized-mbpp.json` URL, added it to `scripts/download.sh`, and confirmed canonical MBPP solutions pass the local executor on a smoke subset. MBPP reproduced scores are pending the next GPU job.
+- 2026-06-11 continuation audit found that `eval/` was trusting method-authored `passed` labels. This is fixed: evaluation now independently re-executes saved HumanEval/MBPP completions. Recomputed HumanEval scores matched the existing artifact labels exactly.
 
 ## Remaining
 
@@ -36,6 +37,7 @@
 - The initial evaluator wrote diagnostic fields into `scores.json`, which violated the reference metric schema. It now writes only declared metrics and uses pure-Python AUROC/TPR calculations.
 - Qwen2.5 exposes more output-logit rows than tokenizer ids. The policy remains defined over tokenizer ids; method code now pads green masks with `False` for model-only rows before applying CodeTracer's logit bias.
 - HumanEval completion trimming incorrectly dedented generated function bodies, causing syntactically valid indented generations to fail when appended to the prompt. Trimming now preserves indentation.
+- Audit issue fixed: Pass@1 is now recomputed in `eval/` from completions and benchmark tests instead of trusting JSONL `passed` fields from method generation.
 
 ## Deviations from Paper
 

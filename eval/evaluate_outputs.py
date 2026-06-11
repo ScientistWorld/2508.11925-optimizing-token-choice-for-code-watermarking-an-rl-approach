@@ -4,6 +4,37 @@ import argparse
 import json
 from pathlib import Path
 
+from data.humaneval import evaluate_completion as evaluate_humaneval_completion
+from data.humaneval import load_humaneval
+from data.mbpp import evaluate_completion as evaluate_mbpp_completion
+from data.mbpp import load_mbpp
+
+
+def load_problem_index(experiment: str) -> dict[str, dict]:
+    if experiment == "humaneval_core":
+        return {row["task_id"]: row for row in load_humaneval()}
+    if experiment == "mbpp_core":
+        return {f"mbpp/{row['task_id']}": row for row in load_mbpp()}
+    return {}
+
+
+def evaluate_row_pass(row: dict, problem_index: dict[str, dict]) -> bool:
+    """Recompute benchmark pass/fail from saved completions.
+
+    Artifacts may include a `passed` field for debugging, but scoring should not
+    trust method-authored correctness labels.
+    """
+    problem = problem_index.get(str(row.get("task_id")))
+    if problem is None:
+        return bool(row.get("passed", False))
+    completion = str(row.get("completion", ""))
+    experiment = row.get("experiment", "humaneval_core")
+    if experiment == "humaneval_core":
+        return bool(evaluate_humaneval_completion(problem, completion)["passed"])
+    if experiment == "mbpp_core":
+        return bool(evaluate_mbpp_completion(problem, completion)["passed"])
+    return bool(row.get("passed", False))
+
 
 def read_jsonl(path: Path):
     rows = []
@@ -101,11 +132,12 @@ def main():
     for experiment, exp_rows in sorted(by_experiment.items()):
         results = {}
         by_method = {}
+        problem_index = load_problem_index(experiment)
         for row in exp_rows:
             by_method.setdefault(row["method"], []).append(row)
         for method, group in by_method.items():
             results[method] = {
-                "pass_at_1": 100.0 * sum(bool(r["passed"]) for r in group) / len(group),
+                "pass_at_1": 100.0 * sum(evaluate_row_pass(r, problem_index) for r in group) / len(group),
             }
 
         detection_rows = [
