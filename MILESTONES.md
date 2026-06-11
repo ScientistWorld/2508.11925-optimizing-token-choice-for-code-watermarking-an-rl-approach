@@ -37,6 +37,3 @@
 
 ## Stop Justification
 - Completed at milestone `core_claim`.
-- I did not claim `core_claim_plus` or higher because this reproduction covers one benchmark family (`humaneval_core`) rather than the paper's full HumanEvalPack/MBPP matrix and reward-ablation suite.
-- The environment is usable: it includes the method implementation, unwatermarked baseline runner, artifact-only evaluator, reproducible scripts, environment setup, downloaded-data instructions, and final scores. Remaining gaps are scale and coverage, not a missing core implementation.
-- The main deviations are documented in `PROGRESS.md`: Qwen2.5-1.5B-Instruct replaces the paper's OpenCoder-1.5B-Instruct for offline portability, and the watermark policy/training budget is smaller than the paper's full setting.
