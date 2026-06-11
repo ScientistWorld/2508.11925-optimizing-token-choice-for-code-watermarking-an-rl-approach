@@ -15,8 +15,17 @@ SLICE = "train"
 SPLIT_SALT = "codetracer-eval-split-v1"
 
 
-def discover_inputs() -> list[str]:
-    return [str(path) for path in sorted(Path("checkpoints").glob("*.jsonl"))]
+def discover_inputs(roots: list[str] | None = None) -> list[str]:
+    if not roots:
+        roots = ["checkpoints"]
+    paths: list[str] = []
+    for item in roots:
+        path = Path(item)
+        if path.is_dir():
+            paths.extend(str(child) for child in sorted(path.glob("*.jsonl")))
+        else:
+            paths.append(str(path))
+    return paths
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -258,6 +267,7 @@ def score_rows(rows: list[dict], negative_method: str | None, detector, detector
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("roots", nargs="*")
     parser.add_argument("--inputs", nargs="+", default=None)
     parser.add_argument("--out", default="scoring/scores_train.json")
     parser.add_argument("--negative-method", default=None)
@@ -265,7 +275,7 @@ def main():
     parser.add_argument("--tokenizer", default="data/downloads/Qwen2.5-1.5B-Instruct")
     args = parser.parse_args()
 
-    input_paths = args.inputs if args.inputs is not None else discover_inputs()
+    input_paths = args.inputs if args.inputs is not None else discover_inputs(args.roots)
     rows = []
     for item in input_paths:
         path = Path(item)
