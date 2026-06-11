@@ -236,6 +236,16 @@ def choose_negative_method(by_method: dict[str, list[dict]], requested: str | No
     return labeled_negative[0] if len(labeled_negative) == 1 else None
 
 
+def load_reference_methods(path: Path) -> dict[str, set[str]]:
+    if not path.exists():
+        return {}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        experiment: set(exp_data.get("results", {}))
+        for experiment, exp_data in payload.get("experiments", {}).items()
+    }
+
+
 def require_task_coverage(by_method: dict[str, list[dict]], experiment: str) -> None:
     expected_task_ids = {str(row.get("task_id")) for group in by_method.values() for row in group}
     for method, group in sorted(by_method.items()):
@@ -247,7 +257,14 @@ def require_task_coverage(by_method: dict[str, list[dict]], experiment: str) -> 
             raise SystemExit(f"Missing {SLICE} artifacts for {experiment}/{method}: {preview}{suffix}")
 
 
-def score_rows(rows: list[dict], negative_method: str | None, detector, detector_cls, tokenizer_path: Path) -> dict:
+def score_rows(
+    rows: list[dict],
+    negative_method: str | None,
+    detector,
+    detector_cls,
+    tokenizer_path: Path,
+    reference_methods: dict[str, set[str]],
+) -> dict:
     payload = {"experiments": {}}
     by_experiment: dict[str, list[dict]] = {}
     for row in rows:
@@ -268,6 +285,12 @@ def score_rows(rows: list[dict], negative_method: str | None, detector, detector
             }
 
         resolved_negative = choose_negative_method(by_method, negative_method)
+        if (
+            resolved_negative in results
+            and reference_methods.get(experiment)
+            and resolved_negative not in reference_methods[experiment]
+        ):
+            del results[resolved_negative]
         negative_rows = by_method.get(resolved_negative, []) if resolved_negative else []
         if negative_rows:
             negative_scores = [
@@ -322,6 +345,7 @@ def main():
     parser.add_argument("--negative-method", default=None)
     parser.add_argument("--policy", default="checkpoints/codetracer_policy.pt")
     parser.add_argument("--tokenizer", default="data/downloads/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--reference", default="scoring/reference.json")
     args = parser.parse_args()
 
     input_paths = args.inputs if args.inputs is not None else discover_inputs(args.roots)
@@ -340,7 +364,8 @@ def main():
         raise SystemExit(f"No rows selected for {SLICE} evaluation slice.")
 
     detector, detector_cls, tokenizer_path = build_detector(args.policy, args.tokenizer)
-    payload = score_rows(slice_rows, args.negative_method, detector, detector_cls, tokenizer_path)
+    reference_methods = load_reference_methods(Path(args.reference))
+    payload = score_rows(slice_rows, args.negative_method, detector, detector_cls, tokenizer_path, reference_methods)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -2,9 +2,6 @@
   "experiments": {
     "ablation_rewards": {
       "results": {
-        "base": {
-          "pass_at_1": 41.666666666666664
-        },
         "codetracer": {
           "pass_at_1": 33.333333333333336,
           "auroc": 62.15277777777778,
