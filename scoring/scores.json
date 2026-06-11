@@ -1,5 +1,27 @@
 {
   "experiments": {
+    "ablation_rewards": {
+      "results": {
+        "base": {
+          "pass_at_1": 43.75
+        },
+        "codetracer": {
+          "pass_at_1": 31.25,
+          "auroc": 58.59375,
+          "tpr_at_60_fpr": 56.25
+        },
+        "without_process_advantage": {
+          "pass_at_1": 31.25,
+          "auroc": 58.984375,
+          "tpr_at_60_fpr": 56.25
+        },
+        "without_outcome_advantage": {
+          "pass_at_1": 31.25,
+          "auroc": 58.59375,
+          "tpr_at_60_fpr": 56.25
+        }
+      }
+    },
     "humaneval_core": {
       "results": {
         "base": {
