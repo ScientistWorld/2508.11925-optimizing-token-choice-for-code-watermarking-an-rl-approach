@@ -15,11 +15,14 @@
 - `method_runs` is reached. `core_claim` is not reached yet because the functionality score was affected by an evaluator preprocessing bug that removed code indentation.
 - Job `f62f760f-ffd` regenerated 12 HumanEval tasks with corrected indentation. Current reproduced scores are: base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 25.0`, `auroc = 92.01`, `tpr_at_60_fpr = 100.0`.
 - `core_claim` is reached on the scaled HumanEval setup: the actual CodeTracer generation and detector run end to end, detection is far above random and the watermarked code still solves a non-trivial subset of tasks. The reproduced functionality drop is larger than in the paper.
+- Job `4326dfa7-8fe` expanded the final scored setting to 24 HumanEval tasks with the fixed trained policy. Final `scoring/scores.json` results are: base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.5`, `auroc = 91.67`, and `tpr_at_60_fpr = 100.0`.
+- Final status is `core_claim`: CodeTracer's actual selective token-biasing and detector pipeline produces a strong artifact-only watermark signal while retaining substantial functional correctness on the scaled HumanEval evaluation.
 
 ## Remaining
 
-- Run a broader 24-task HumanEval fixed-policy evaluation to test whether the core claim holds beyond the minimum subset.
-- If the broader run remains stable, package the environment as done or add MBPP/reward ablations if remaining budget justifies it.
+- Reproduce additional benchmark families from the paper, especially MBPP and more HumanEvalPack languages.
+- Reproduce the reward-ablation table that isolates the effect of separate functional and watermark rewards.
+- Scale the policy and training schedule closer to the paper's 118M-parameter policy and 500-step optimization budget.
 
 ## Issues
 
@@ -32,5 +35,5 @@
 ## Deviations from Paper
 
 - Paper used OpenCoder-1.5B-Instruct; this workspace uses cached Qwen2.5-1.5B-Instruct for the first reproduction because OpenCoder weights were not present in shared storage and Qwen2.5 is a similar-scale open code-capable model already available offline for compute nodes.
-- Paper used a 118M watermark policy and 500 training steps on one A100; the first smoke job uses a smaller policy and fewer steps to validate the actual pipeline before scaling.
-- The reproduced CodeTracer functionality drop on the 12-task subset is larger than reported in the paper; this is likely due to the smaller policy/training budget and Qwen2.5 substitution.
+- Paper used a 118M watermark policy and 500 training steps on one A100; this workspace uses a smaller policy and reduced training budget to fit the available reproduction cycle while preserving the paper's computational procedure.
+- The reproduced CodeTracer functionality drop is larger than reported in the paper; this is likely due to the smaller policy/training budget and Qwen2.5 substitution.

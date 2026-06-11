@@ -1,5 +1,7 @@
 # Evaluation Targets
 
+All targets below correspond to the single scored experiment in `scoring/scores.json`: `humaneval_core`.
+
 ## Primary: humaneval_core
 Tests whether protected generated Python code can be detected from the code artifact alone.
 - **Metric**: auroc (higher is better)
@@ -10,3 +12,9 @@ Tests whether protected generated Python code can be detected from the code arti
 Tests whether generated code remains functionally useful under the same HumanEval execution tests.
 - **Metric**: pass_at_1 (higher is better)
 - **How to run**: `bash scripts/evaluate.sh` after method artifacts are written under `checkpoints/`.
+
+## Ablation/Control: humaneval_core
+Tests what breaks when the watermarking intervention is absent: unprotected baseline artifacts are the negative class for artifact-only detection, and the detector should separate them from protected artifacts without relying on execution results.
+- **Metric**: auroc (higher is better for separating `codetracer` positives from `base` negatives)
+- **Metric**: tpr_at_60_fpr (higher is better for detecting protected artifacts while tolerating a fixed false-positive rate on `base`)
+- **How to run**: `bash scripts/baseline.sh && bash scripts/method.sh && bash scripts/evaluate.sh`

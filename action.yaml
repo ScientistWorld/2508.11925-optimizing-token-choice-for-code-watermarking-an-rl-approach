@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Broader fixed-policy HumanEval evaluation after reaching core_claim: force-regenerate 24 baseline and CodeTracer tasks with RL_STEPS=0, then evaluate whether detectability and non-trivial pass rate hold beyond the 12-task subset."
+notes: "Reproduced CodeTracer core claim on scaled HumanEval: artifact-only detection remains strong while watermarked code retains non-trivial Pass@1; packaged reusable environment and documented limitations."

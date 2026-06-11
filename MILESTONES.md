@@ -30,5 +30,13 @@
 - Reproduced the central tradeoff on a scaled setup: CodeTracer code remained detectable (`auroc = 92.01`, `tpr_at_60_fpr = 100.0`) while retaining non-trivial execution correctness (`pass_at_1 = 25.0` vs. base `41.67`).
 - Prepared a 24-task fixed-policy expansion run to test whether the result holds beyond the minimum subset.
 
+### [2026-06-05 08:55] - core_claim
+- Job `4326dfa7-8fe` completed the broader 24-task HumanEval fixed-policy evaluation.
+- Final reproduced scores for `humaneval_core` are: base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.5`, `auroc = 91.67`, and `tpr_at_60_fpr = 100.0`.
+- The result supports the paper's core claim in this scaled environment: the implemented CodeTracer algorithm makes generated code strongly distinguishable from unwatermarked code while preserving non-trivial functional correctness.
+
 ## Stop Justification
 - Completed at milestone `core_claim`.
+- I did not claim `core_claim_plus` or higher because this reproduction covers one benchmark family (`humaneval_core`) rather than the paper's full HumanEvalPack/MBPP matrix and reward-ablation suite.
+- The environment is usable: it includes the method implementation, unwatermarked baseline runner, artifact-only evaluator, reproducible scripts, environment setup, downloaded-data instructions, and final scores. Remaining gaps are scale and coverage, not a missing core implementation.
+- The main deviations are documented in `PROGRESS.md`: Qwen2.5-1.5B-Instruct replaces the paper's OpenCoder-1.5B-Instruct for offline portability, and the watermark policy/training budget is smaller than the paper's full setting.
