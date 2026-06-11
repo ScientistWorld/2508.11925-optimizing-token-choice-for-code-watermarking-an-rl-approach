@@ -50,5 +50,10 @@
 - `python validate.py --compare` passes, including scoring schema checks, import separation checks, artifact-based evaluation checks, and train/test evaluation checks.
 - No further GPU submission is warranted within the remaining scope because the packaged environment is already validated at `core_claim_plus`, while the unresolved ablation gap is documented as a limitation rather than claimed as `secondary_claims`.
 
+### [2026-06-11 13:44] - core_claim_plus
+- Final verification re-ran `python validate.py --compare`; all checks passed.
+- Verified the HumanEval, MBPP, and Qwen2.5-1.5B-Instruct download endpoints used by `scripts/download.sh` resolve successfully.
+- Kept the milestone at `core_claim_plus`; the reduced-scale gym is usable, while the documented ablation limitation prevents a higher milestone.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final audit passed on 2026-06-11 13:40 UTC: validate.py --compare succeeds, scripts are chained through artifact evaluation, and the packaged reproduction remains at core_claim_plus."
+notes: "Final verification passed on 2026-06-11 13:44 UTC: validate.py --compare and download endpoint checks pass; gym remains ready at core_claim_plus."

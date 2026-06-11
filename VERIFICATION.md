@@ -1,19 +1,17 @@
 # Verification Report
 
 ## Initial Assessment
-The workspace entered verification at milestone `core_claim_plus`. That milestone is justified: the implementation contains the paper's actual in-generation protected-code pipeline at reduced scale, saved artifacts cover HumanEval and MBPP, and `python validate.py --compare` passes.
+The workspace entered final verification at milestone `core_claim_plus`. That milestone remains justified: the implementation contains the paper's actual in-generation protected-code pipeline at reduced scale, saved artifacts cover HumanEval and MBPP, and the reusable evaluation path scores method outputs rather than regenerating experiments.
 
 ## Issues Found
-- Minor: `scoring/EXPERIMENTS.md`, `scoring/TARGETS.md`, and `scoring/DIRECTION.md` contained more method-specific wording than necessary for from-scratch agents.
-- Minor: `reference.json` assigned nonzero weight to `tpr_at_10_fpr`, but the primary reproduced `scores.json` did not contain that diagnostic metric.
-- Minor: generated scheduler logs under `jobs/` and trajectory JSONL files were tracked even though they are not reusable gym artifacts.
+- No critical issues found in folder structure, scoring, download portability, train/test wiring, or method/problem separation.
+- Minor accepted limitation: the reproduction is reduced-scale and uses a substitute 1.5B generator with a smaller training budget than the paper.
+- Minor accepted limitation: the secondary control experiment only partially matches the paper's ablation trend, so the milestone appropriately remains `core_claim_plus` rather than `secondary_claims`.
 
 ## Fixes Applied
-- Reworded the public scoring and direction docs to describe the benchmark goal and controls without exposing architecture, loss, or training details.
-- Set `tpr_at_10_fpr` coefficients to `0.0` and documented it as an optional diagnostic; the paper-aligned `tpr_at_60_fpr`, `auroc`, and `pass_at_1` remain scored.
-- Added `tpr_at_10_fpr` output support to the top-level evaluator for future diagnostics, without changing the final validated reproduced scores.
-- Removed tracked generated `jobs/` and `trajectory/` artifacts from git and added `jobs/` to `.gitignore`.
-- Verified `scripts/download.sh` URLs for HumanEval, MBPP, and Qwen2.5-1.5B-Instruct resolve successfully.
+- Tightened `scoring/EXPERIMENTS.md` wording for the secondary control experiment so the from-scratch-facing description stays method-agnostic.
+- Re-verified that `scripts/download.sh` is self-contained and does not depend on `shared/`.
+- Re-ran `python validate.py --compare`; all checks passed.
 
 ## Final Judgment
 The workspace is ready to serve as a research gym. Improve-mode agents can inspect the reduced-scale CodeTracer implementation and saved artifacts, while from-scratch agents can use the method-agnostic problem, data, evaluation, constraints, and direction files without being handed the paper's implementation details. The main limitation is scale: results use a smaller training budget and substitute 1.5B generator, so this is a meaningful reduced reproduction rather than a full-paper replication.
