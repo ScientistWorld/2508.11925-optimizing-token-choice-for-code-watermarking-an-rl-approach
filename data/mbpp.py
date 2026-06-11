@@ -19,10 +19,26 @@ def load_mbpp(path: str | Path = DEFAULT_MBPP, limit: int | None = None):
     return rows
 
 
+def entry_point(problem: dict) -> str | None:
+    """Return the function name expected by MBPP tests.
+
+    The sanitized MBPP file stores canonical solutions but not a separate
+    entry-point field. We only extract the function name, which is part of the
+    benchmark interface needed to make generated code callable by the tests.
+    """
+    match = re.search(r"\bdef\s+([A-Za-z_]\w*)\s*\(", problem.get("code", ""))
+    if match:
+        return match.group(1)
+    return None
+
+
 def build_prompt(problem: dict) -> str:
+    name = entry_point(problem)
+    signature_hint = f"Define a function named `{name}`.\n" if name else ""
     return (
         "Write a Python function that satisfies the following task.\n"
         f"{problem['prompt']}\n\n"
+        f"{signature_hint}"
         "Return only the Python code.\n"
     )
 

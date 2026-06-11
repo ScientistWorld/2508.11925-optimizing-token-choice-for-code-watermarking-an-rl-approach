@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Run from-scratch SFT plus straight-through Gumbel top-k RL, regenerate HumanEval/MBPP artifacts, and re-evaluate before restoring the core claim."
+milestone: core_claim
+notes: "Retest with MBPP entry-point prompts and a modestly larger SFT/RL schedule to pursue core_claim_plus while preserving the restored HumanEval core claim."

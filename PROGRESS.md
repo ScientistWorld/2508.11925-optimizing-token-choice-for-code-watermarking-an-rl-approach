@@ -23,14 +23,16 @@
 - 2026-06-11 continuation prepared MBPP expansion: verified the official Google Research `sanitized-mbpp.json` URL, added it to `scripts/download.sh`, and confirmed canonical MBPP solutions pass the local executor on a smoke subset. MBPP reproduced scores are pending the next GPU job.
 - 2026-06-11 continuation audit found that `eval/` was trusting method-authored `passed` labels. This is fixed: evaluation now independently re-executes saved HumanEval/MBPP completions. Recomputed HumanEval scores matched the existing artifact labels exactly.
 - 2026-06-11 continuation audit found that RL replay used a hard green-list mask, which blocked gradients through the token-set selection central to CodeTracer. The method now uses a straight-through Gumbel top-k relaxation during RL replay, and the default run script now performs SFT plus RL instead of skipping RL. A fresh GPU run is pending, so current tracked milestone is conservatively reset to `method_runs`.
+- Job `319967b0-972` completed after the straight-through Gumbel top-k fix. Current HumanEval scores are base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.50`, `auroc = 61.46`, and `tpr_at_60_fpr = 62.50`. This restores `core_claim` on the scaled HumanEval setting because CodeTracer's actual algorithm produces an above-random artifact-only watermark signal while retaining non-trivial functional correctness.
+- The same job generated MBPP artifacts, but both base and CodeTracer scored `pass_at_1 = 0.0`; MBPP is not counted toward `core_claim_plus`. The failure was traced to sanitized MBPP prompts not exposing the expected function name, so `data/mbpp.py` now adds an entry-point hint derived from the benchmark interface.
 
 ## Remaining
 
 - Reproduce additional benchmark families from the paper, especially MBPP and more HumanEvalPack languages.
-- Score the newly added MBPP pipeline and, if it supports the same detection/functionality tradeoff, advance to `core_claim_plus`.
+- Re-run MBPP with the entry-point prompt fix and advance to `core_claim_plus` only if baseline and CodeTracer both achieve non-zero functional correctness while detection remains above random.
 - Reproduce the reward-ablation table that isolates the effect of separate functional and watermark rewards.
 - Scale the policy and training schedule closer to the paper's 118M-parameter policy and 500-step optimization budget.
-- Revalidate the corrected straight-through Gumbel top-k RL path on HumanEval and MBPP, then restore `core_claim` or higher only if the fresh artifacts support the claimed functionality/detection tradeoff.
+- Continue improving detection strength toward the paper's reported HumanEval AUROC while preserving the current functionality level.
 
 ## Issues
 
@@ -42,6 +44,7 @@
 - Audit issue fixed: Pass@1 is now recomputed in `eval/` from completions and benchmark tests instead of trusting JSONL `passed` fields from method generation.
 - Audit issue fixed: RL training now routes gradients through CodeTracer's green-list token choice using a straight-through Gumbel top-k relaxation instead of a non-differentiable hard mask.
 - Audit issue fixed: `scripts/run.sh` no longer skips RL by default and regenerates scored artifacts from the corrected training path.
+- MBPP issue fixed for the next run: prompts now include the required function name extracted from the benchmark entry point. Previous MBPP artifacts are retained as a failed expansion attempt and should not be interpreted as functionality-preserving reproduction.
 
 ## Deviations from Paper
 

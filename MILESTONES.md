@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -18,6 +18,11 @@
 - Continued audit found the RL replay used a hard top-k green mask, so reward optimization did not provide a faithful gradient path for CodeTracer's token-set selection.
 - Added a straight-through Gumbel top-k relaxation for RL training and changed the default job script to run SFT plus RL from a regenerated checkpoint.
 - Milestone is reset to `method_runs` until the submitted fixed job revalidates the detection/functionality tradeoff.
+
+### [2026-06-11 10:27] - core_claim
+- Job `319967b0-972` completed the corrected SFT plus straight-through Gumbel top-k RL path and regenerated HumanEval/MBPP artifacts.
+- Restored `core_claim` on the scaled HumanEval setting: base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.50`, `auroc = 61.46`, and `tpr_at_60_fpr = 62.50`.
+- Did not claim `core_claim_plus`: MBPP artifacts were generated and detected above random, but both base and CodeTracer had `pass_at_1 = 0.0`, so MBPP is not yet a useful functionality-preservation test.
 
 ## Stop Justification
 - Active reproduction remains in progress; no stop signal has been issued.

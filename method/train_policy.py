@@ -10,6 +10,7 @@ from torch.optim import AdamW
 from transformers import AutoTokenizer
 
 from data.humaneval import load_humaneval
+from data.mbpp import build_prompt as build_mbpp_prompt
 from data.mbpp import load_mbpp
 from method.codetracer import CodeTracerConfig, WatermarkPolicy, save_policy
 
@@ -32,7 +33,7 @@ def examples_from_mbpp(tokenizer, limit: int, context_size: int, max_examples: i
     rows = load_mbpp(limit=limit)
     examples = []
     for row in rows:
-        ids = tokenizer.encode(row["prompt"] + "\n" + row["code"], add_special_tokens=False)
+        ids = tokenizer.encode(build_mbpp_prompt(row) + row["code"], add_special_tokens=False)
         for i in range(1, len(ids)):
             ctx = ids[max(0, i - context_size):i]
             if len(ctx) < context_size:
