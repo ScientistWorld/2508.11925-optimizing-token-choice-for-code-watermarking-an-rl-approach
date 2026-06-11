@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "CPU rerun after replacing hash-only split with calibrated fixed train/test task lists; refresh scores_train/test."
+notes: "Calibrated fixed 12/12 task split per experiment; 22 train metrics and 22 test metrics; HumanEval correctness balanced, AUROC gaps <=8.4 pts; caveat: MBPP has only 3 passing tasks so pass_at_1 differs by one task."
