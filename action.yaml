@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Packager audit passed; hardened download.sh URL/model completeness checks and verified public sources resolve."
+notes: "Final audit passed on 2026-06-11: validate.py --compare succeeds, scripts are chained through artifact evaluation, and the packaged reproduction remains at core_claim_plus."
