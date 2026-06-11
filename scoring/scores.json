@@ -7,8 +7,20 @@
         },
         "codetracer": {
           "pass_at_1": 37.5,
-          "auroc": 91.66666666666666,
-          "tpr_at_60_fpr": 100.0
+          "auroc": 61.458333333333336,
+          "tpr_at_60_fpr": 62.5
+        }
+      }
+    },
+    "mbpp_core": {
+      "results": {
+        "base": {
+          "pass_at_1": 0.0
+        },
+        "codetracer": {
+          "pass_at_1": 0.0,
+          "auroc": 69.140625,
+          "tpr_at_60_fpr": 75.0
         }
       }
     }
