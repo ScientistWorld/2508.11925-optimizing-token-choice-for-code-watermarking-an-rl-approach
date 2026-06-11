@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "validate.py passed; calibrated fixed 12/12 task split per experiment; 22 train metrics and 22 test metrics; HumanEval correctness balanced, AUROC gaps <=8.4 pts; caveat: MBPP has only 3 passing tasks."
+notes: "Packager audit passed; hardened download.sh URL/model completeness checks and verified public sources resolve."
