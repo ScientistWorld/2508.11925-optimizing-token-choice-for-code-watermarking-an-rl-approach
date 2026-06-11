@@ -45,5 +45,10 @@
 - The final ablation scores are full CodeTracer `pass_at_1 = 37.50`, `auroc = 61.11`, `tpr_at_60_fpr = 66.67`; without process advantage `pass_at_1 = 37.50`, `auroc = 60.24`, `tpr_at_60_fpr = 62.50`; without outcome advantage `pass_at_1 = 37.50`, `auroc = 61.89`, `tpr_at_60_fpr = 58.33`.
 - This run supports the TPR-side reward-ablation trend but not the paper's AUROC-primary ordering, so the final milestone remains `core_claim_plus`.
 
+### [2026-06-11 13:40] - core_claim_plus
+- Final audit confirmed the workspace still implements the paper's actual CodeTracer computation: learned switch decisions, learned green-list token selection, selective logit biasing, artifact-only z-score detection, SFT initialization, and GRPO-style reward optimization.
+- `python validate.py --compare` passes, including scoring schema checks, import separation checks, artifact-based evaluation checks, and train/test evaluation checks.
+- No further GPU submission is warranted within the remaining scope because the packaged environment is already validated at `core_claim_plus`, while the unresolved ablation gap is documented as a limitation rather than claimed as `secondary_claims`.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

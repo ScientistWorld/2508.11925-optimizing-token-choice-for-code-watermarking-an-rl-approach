@@ -33,6 +33,7 @@
 - Job `e815bc71-93d` reran the reward-component ablation with a shared SFT initialization, 12 RL steps, and a 24-task scored slice. It passed validation and partially recovered the paper's process-reward ablation trend: CodeTracer `pass_at_1 = 37.50`, `auroc = 61.11`, `tpr_at_60_fpr = 66.67`; without process advantage `pass_at_1 = 37.50`, `auroc = 58.68`, `tpr_at_60_fpr = 62.50`; without outcome advantage `pass_at_1 = 37.50`, `auroc = 61.11`, `tpr_at_60_fpr = 66.67`.
 - Job `c9c93a34-e26` reran the reward ablation with GRPO group size 4. It passed validation and produced the final ablation scores now in `scoring/scores.json`: CodeTracer `pass_at_1 = 37.50`, `auroc = 61.11`, `tpr_at_60_fpr = 66.67`; without process advantage `pass_at_1 = 37.50`, `auroc = 60.24`, `tpr_at_60_fpr = 62.50`; without outcome advantage `pass_at_1 = 37.50`, `auroc = 61.89`, `tpr_at_60_fpr = 58.33`.
 - Final status is `core_claim_plus`: the core CodeTracer method is reproduced on HumanEval plus MBPP, while reward ablations are valid but only partially match the paper. `secondary_claims` is not reached because the paper's primary ablation metric is AUROC and the full method did not beat the without-outcome-advantage variant on AUROC.
+- Final audit at 2026-06-11 13:40 reran `python validate.py --compare` successfully and confirmed the implementation/evaluation separation remains intact. The workspace is left in a final `done` state at `core_claim_plus`.
 
 ## Remaining
 
