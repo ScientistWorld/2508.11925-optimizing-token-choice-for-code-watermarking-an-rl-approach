@@ -22,14 +22,13 @@ cd /home/user
 mkdir -p data/downloads
 
 [ -e data/downloads/HumanEval.jsonl.gz ] || \
-  curl -L https://raw.githubusercontent.com/openai/human-eval/master/data/HumanEval.jsonl.gz \
+  curl -fL https://raw.githubusercontent.com/openai/human-eval/master/data/HumanEval.jsonl.gz \
     -o data/downloads/HumanEval.jsonl.gz
 
 [ -e data/downloads/sanitized-mbpp.json ] || \
-  curl -L https://raw.githubusercontent.com/google-research/google-research/master/mbpp/sanitized-mbpp.json \
+  curl -fL https://raw.githubusercontent.com/google-research/google-research/master/mbpp/sanitized-mbpp.json \
     -o data/downloads/sanitized-mbpp.json
 
-[ -e data/downloads/Qwen2.5-1.5B-Instruct ] || \
+[ -e data/downloads/Qwen2.5-1.5B-Instruct/config.json ] || \
   huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
-    --local-dir data/downloads/Qwen2.5-1.5B-Instruct \
-    --local-dir-use-symlinks False
+    --local-dir data/downloads/Qwen2.5-1.5B-Instruct
