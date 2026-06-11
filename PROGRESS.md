@@ -31,14 +31,15 @@
 - Job `e7b77573-82b` completed reward-component ablations on a 16-task scaled HumanEval slice. The run was technically successful but did not reproduce the paper's ablation ordering: CodeTracer `pass_at_1 = 31.25`, `auroc = 58.59`, `tpr_at_60_fpr = 56.25`; without process advantage `pass_at_1 = 31.25`, `auroc = 58.98`, `tpr_at_60_fpr = 56.25`; without outcome advantage `pass_at_1 = 31.25`, `auroc = 58.59`, `tpr_at_60_fpr = 56.25`.
 - The reward-ablation scoring schema is fixed: the unwatermarked base generation is still used as the detector negative class, but it is not reported as an ablation method because it is not present in the paper's ablation table.
 - Job `e815bc71-93d` reran the reward-component ablation with a shared SFT initialization, 12 RL steps, and a 24-task scored slice. It passed validation and partially recovered the paper's process-reward ablation trend: CodeTracer `pass_at_1 = 37.50`, `auroc = 61.11`, `tpr_at_60_fpr = 66.67`; without process advantage `pass_at_1 = 37.50`, `auroc = 58.68`, `tpr_at_60_fpr = 62.50`; without outcome advantage `pass_at_1 = 37.50`, `auroc = 61.11`, `tpr_at_60_fpr = 66.67`.
-- `secondary_claims` is not reached yet because the outcome-advantage ablation remains indistinguishable from the full method in the current scaled setting.
+- Job `c9c93a34-e26` reran the reward ablation with GRPO group size 4. It passed validation and produced the final ablation scores now in `scoring/scores.json`: CodeTracer `pass_at_1 = 37.50`, `auroc = 61.11`, `tpr_at_60_fpr = 66.67`; without process advantage `pass_at_1 = 37.50`, `auroc = 60.24`, `tpr_at_60_fpr = 62.50`; without outcome advantage `pass_at_1 = 37.50`, `auroc = 61.89`, `tpr_at_60_fpr = 58.33`.
+- Final status is `core_claim_plus`: the core CodeTracer method is reproduced on HumanEval plus MBPP, while reward ablations are valid but only partially match the paper. `secondary_claims` is not reached because the paper's primary ablation metric is AUROC and the full method did not beat the without-outcome-advantage variant on AUROC.
 
 ## Remaining
 
 - Reproduce additional benchmark families from the paper, especially more HumanEvalPack languages.
-- Rerun the reward-ablation table with a larger GRPO group size to test whether sequence-level outcome advantage separates from the process-only variant.
 - Scale the policy and training schedule closer to the paper's 118M-parameter policy and 500-step optimization budget.
 - Continue improving detection strength toward the paper's reported HumanEval AUROC while preserving the current functionality level.
+- Improve the reward-ablation reproduction: the current scaled setup shows lower TPR when either reward component is removed, but AUROC does not follow the paper's full-method ordering for the without-outcome-advantage variant.
 
 ## Issues
 
@@ -52,7 +53,7 @@
 - Audit issue fixed: `scripts/run.sh` no longer skips RL by default and regenerates scored artifacts from the corrected training path.
 - MBPP issue fixed for the next run: prompts now include the required function name extracted from the benchmark entry point. Previous MBPP artifacts are retained as a failed expansion attempt and should not be interpreted as functionality-preserving reproduction.
 - MBPP prompt issue resolved by job `5df71067-67b`: the current MBPP artifacts have non-zero functionality for both baseline and CodeTracer.
-- Reward ablation issue under investigation: job `e7b77573-82b` produced valid artifacts, but the tiny ablation did not show the full reward outperforming both reward-disabled variants. Job `e815bc71-93d` fixed the process-advantage comparison with a shared SFT checkpoint and larger scored slice, but did not separate the outcome-advantage variant. The next job increases GRPO group size so the outcome reward is normalized across more candidate completions per prompt.
+- Reward ablation limitation: job `c9c93a34-e26` increased GRPO group size and produced valid artifacts, but the full method still did not beat the without-outcome-advantage variant on AUROC. It did beat both reward-disabled variants on `tpr_at_60_fpr`, so the ablation is informative but not enough to claim `secondary_claims`.
 
 ## Deviations from Paper
 

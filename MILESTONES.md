@@ -40,5 +40,10 @@
 - The ablation now partially supports the process-reward contribution: full CodeTracer `pass_at_1 = 37.50`, `auroc = 61.11`, `tpr_at_60_fpr = 66.67`; without process advantage `pass_at_1 = 37.50`, `auroc = 58.68`, `tpr_at_60_fpr = 62.50`.
 - The without-outcome-advantage variant remained identical to full CodeTracer on the scored slice, so `secondary_claims` is still not claimed. A follow-up job increases GRPO group size to test the outcome-advantage signal directly.
 
+### [2026-06-11 12:13] - core_claim_plus
+- Job `c9c93a34-e26` completed the GRPO group-size-4 reward ablation and passed `python validate.py --compare`.
+- The final ablation scores are full CodeTracer `pass_at_1 = 37.50`, `auroc = 61.11`, `tpr_at_60_fpr = 66.67`; without process advantage `pass_at_1 = 37.50`, `auroc = 60.24`, `tpr_at_60_fpr = 62.50`; without outcome advantage `pass_at_1 = 37.50`, `auroc = 61.89`, `tpr_at_60_fpr = 58.33`.
+- This run supports the TPR-side reward-ablation trend but not the paper's AUROC-primary ordering, so the final milestone remains `core_claim_plus`.
+
 ## Stop Justification
-- Active reproduction remains in progress; no stop signal has been issued.
+- Stopped at `core_claim_plus` after validating the central CodeTracer watermark/functionality tradeoff on HumanEval and MBPP. Two follow-up ablation jobs produced valid artifacts but did not cleanly reproduce the paper's AUROC-primary secondary reward-ablation ordering, so `secondary_claims` is not claimed.

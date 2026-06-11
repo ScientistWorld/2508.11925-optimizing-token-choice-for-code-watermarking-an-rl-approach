@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Rerun reward-component ablations with shared SFT initialization and GRPO group size 4 to test whether outcome advantage separates; core HumanEval/MBPP artifacts remain validated."
+notes: "Reproduced the core CodeTracer watermark/functionality tradeoff on HumanEval and MBPP. Reward ablations are valid but partial, so secondary_claims is not claimed."
