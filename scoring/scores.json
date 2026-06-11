@@ -3,19 +3,19 @@
     "ablation_rewards": {
       "results": {
         "codetracer": {
-          "pass_at_1": 31.25,
-          "auroc": 58.59375,
-          "tpr_at_60_fpr": 56.25
+          "pass_at_1": 37.5,
+          "auroc": 61.111111111111114,
+          "tpr_at_60_fpr": 66.66666666666666
         },
         "without_process_advantage": {
-          "pass_at_1": 31.25,
-          "auroc": 58.984375,
-          "tpr_at_60_fpr": 56.25
+          "pass_at_1": 37.5,
+          "auroc": 58.68055555555556,
+          "tpr_at_60_fpr": 62.5
         },
         "without_outcome_advantage": {
-          "pass_at_1": 31.25,
-          "auroc": 58.59375,
-          "tpr_at_60_fpr": 56.25
+          "pass_at_1": 37.5,
+          "auroc": 61.111111111111114,
+          "tpr_at_60_fpr": 66.66666666666666
         }
       }
     },
