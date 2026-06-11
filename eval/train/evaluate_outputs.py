@@ -1,0 +1,280 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from data.humaneval import evaluate_completion as evaluate_humaneval_completion
+from data.humaneval import load_humaneval
+from data.mbpp import evaluate_completion as evaluate_mbpp_completion
+from data.mbpp import load_mbpp
+
+
+SLICE = "train"
+SPLIT_SALT = "codetracer-eval-split-v1"
+
+
+def discover_inputs() -> list[str]:
+    return [str(path) for path in sorted(Path("checkpoints").glob("*.jsonl"))]
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    rows = []
+    with path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            if line.strip():
+                rows.append(json.loads(line))
+    return rows
+
+
+def load_problem_index(experiment: str) -> dict[str, dict]:
+    if experiment in {"humaneval_core", "ablation_rewards"}:
+        return {row["task_id"]: row for row in load_humaneval()}
+    if experiment == "mbpp_core":
+        return {f"mbpp/{row['task_id']}": row for row in load_mbpp()}
+    return {}
+
+
+def evaluate_row_pass(row: dict, problem_index: dict[str, dict]) -> bool:
+    problem = problem_index.get(str(row.get("task_id")))
+    if problem is None:
+        return bool(row.get("passed", False))
+    completion = str(row.get("completion", ""))
+    experiment = row.get("experiment", "humaneval_core")
+    if experiment in {"humaneval_core", "ablation_rewards"}:
+        return bool(evaluate_humaneval_completion(problem, completion)["passed"])
+    if experiment == "mbpp_core":
+        return bool(evaluate_mbpp_completion(problem, completion)["passed"])
+    return bool(row.get("passed", False))
+
+
+def dedupe_rows(rows: list[dict]) -> list[dict]:
+    seen = set()
+    unique = []
+    for row in rows:
+        key = (
+            row.get("experiment"),
+            row.get("method"),
+            row.get("task_id"),
+            row.get("completion"),
+            row.get("detector_policy"),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(row)
+    return unique
+
+
+def task_sort_key(experiment: str, task_id: str) -> str:
+    raw = f"{SPLIT_SALT}:{experiment}:{task_id}".encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def split_membership(rows: list[dict]) -> dict[tuple[str, str], str]:
+    by_experiment: dict[str, set[str]] = {}
+    for row in rows:
+        experiment = str(row.get("experiment", "humaneval_core"))
+        task_id = str(row.get("task_id"))
+        by_experiment.setdefault(experiment, set()).add(task_id)
+
+    membership = {}
+    for experiment, task_ids in by_experiment.items():
+        ordered = sorted(task_ids, key=lambda task_id: task_sort_key(experiment, task_id))
+        midpoint = max(1, len(ordered) // 2)
+        for index, task_id in enumerate(ordered):
+            membership[(experiment, task_id)] = "train" if index < midpoint else "test"
+    return membership
+
+
+def keep_slice(row: dict, membership: dict[tuple[str, str], str]) -> bool:
+    key = (str(row.get("experiment", "humaneval_core")), str(row.get("task_id")))
+    return membership.get(key) == SLICE
+
+
+def roc_auc(labels: list[int], scores: list[float]) -> float:
+    order = sorted(range(len(scores)), key=lambda i: scores[i])
+    ranks = [0.0] * len(scores)
+    i = 0
+    while i < len(order):
+        j = i + 1
+        while j < len(order) and scores[order[j]] == scores[order[i]]:
+            j += 1
+        avg_rank = (i + 1 + j) / 2.0
+        for k in range(i, j):
+            ranks[order[k]] = avg_rank
+        i = j
+
+    positives = [idx for idx, label in enumerate(labels) if label == 1]
+    negatives = [idx for idx, label in enumerate(labels) if label == 0]
+    if not positives or not negatives:
+        return 0.0
+    rank_sum_pos = sum(ranks[idx] for idx in positives)
+    n_pos = len(positives)
+    n_neg = len(negatives)
+    return (rank_sum_pos - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)
+
+
+def tpr_at_fpr(labels: list[int], scores: list[float], target_fpr: float = 0.60) -> float:
+    n_pos = sum(1 for label in labels if label == 1)
+    n_neg = sum(1 for label in labels if label == 0)
+    if n_pos == 0 or n_neg == 0:
+        return 0.0
+
+    best_tpr = 0.0
+    for threshold in sorted(set(scores), reverse=True):
+        tp = sum(1 for label, score in zip(labels, scores) if label == 1 and score >= threshold)
+        fp = sum(1 for label, score in zip(labels, scores) if label == 0 and score >= threshold)
+        fpr = fp / n_neg
+        if fpr <= target_fpr:
+            best_tpr = max(best_tpr, tp / n_pos)
+    return best_tpr
+
+
+def detection_score(
+    row: dict,
+    detector,
+    detector_cache: dict[str, object] | None = None,
+    detector_cls=None,
+    tokenizer_path: Path | None = None,
+    policy_override: str | None = None,
+) -> float:
+    row_policy = policy_override or row.get("detector_policy")
+    if detector_cache is not None and detector_cls is not None and tokenizer_path is not None and row_policy:
+        policy_path = Path(str(row_policy))
+        if policy_path.exists():
+            key = str(policy_path)
+            if key not in detector_cache:
+                detector_cache[key] = detector_cls(policy_path, tokenizer_path)
+            return float(detector_cache[key].score_text(str(row.get("completion", ""))))
+    if detector is not None:
+        return float(detector.score_text(str(row.get("completion", ""))))
+    return float(row.get("z_score", 0.0))
+
+
+def build_detector(policy: str, tokenizer: str):
+    policy_path = Path(policy)
+    tokenizer_path = Path(tokenizer)
+    if not (policy_path.exists() and tokenizer_path.exists()):
+        return None, None, tokenizer_path
+    try:
+        from eval.codetracer_detector import CodeTracerDetector
+
+        return CodeTracerDetector(policy_path, tokenizer_path), CodeTracerDetector, tokenizer_path
+    except ModuleNotFoundError as exc:
+        print(f"warning: detector dependencies unavailable ({exc}); using artifact z_score fields")
+        return None, None, tokenizer_path
+
+
+def choose_negative_method(by_method: dict[str, list[dict]], requested: str | None) -> str | None:
+    if requested:
+        return requested if requested in by_method else None
+    if "base" in by_method:
+        return "base"
+    labeled_negative = sorted(
+        method for method, group in by_method.items() if group and all(row.get("label") == 0 for row in group)
+    )
+    return labeled_negative[0] if len(labeled_negative) == 1 else None
+
+
+def score_rows(rows: list[dict], negative_method: str | None, detector, detector_cls, tokenizer_path: Path) -> dict:
+    payload = {"experiments": {}}
+    by_experiment: dict[str, list[dict]] = {}
+    for row in rows:
+        by_experiment.setdefault(str(row.get("experiment", "humaneval_core")), []).append(row)
+
+    detector_cache: dict[str, object] = {}
+    for experiment, exp_rows in sorted(by_experiment.items()):
+        by_method: dict[str, list[dict]] = {}
+        problem_index = load_problem_index(experiment)
+        for row in exp_rows:
+            by_method.setdefault(str(row["method"]), []).append(row)
+
+        results = {}
+        for method, group in sorted(by_method.items()):
+            results[method] = {
+                "pass_at_1": 100.0 * sum(evaluate_row_pass(r, problem_index) for r in group) / len(group),
+            }
+
+        resolved_negative = choose_negative_method(by_method, negative_method)
+        negative_rows = by_method.get(resolved_negative, []) if resolved_negative else []
+        if negative_rows:
+            negative_scores = [
+                detection_score(row, detector, detector_cache, detector_cls, tokenizer_path) for row in negative_rows
+            ]
+            for method, group in sorted(by_method.items()):
+                if method == resolved_negative:
+                    continue
+                method_policy = next((str(r["detector_policy"]) for r in group if r.get("detector_policy")), None)
+                labels = [0] * len(negative_rows) + [1] * len(group)
+                scores = negative_scores + [
+                    detection_score(
+                        row,
+                        detector,
+                        detector_cache,
+                        detector_cls,
+                        tokenizer_path,
+                        policy_override=method_policy,
+                    )
+                    for row in group
+                ]
+                if method_policy:
+                    scores[: len(negative_rows)] = [
+                        detection_score(
+                            row,
+                            detector,
+                            detector_cache,
+                            detector_cls,
+                            tokenizer_path,
+                            policy_override=method_policy,
+                        )
+                        for row in negative_rows
+                    ]
+                if len(set(labels)) == 2:
+                    results[method].update(
+                        {
+                            "auroc": 100.0 * float(roc_auc(labels, scores)),
+                            "tpr_at_60_fpr": 100.0 * tpr_at_fpr(labels, scores, 0.60),
+                        }
+                    )
+
+        payload["experiments"][experiment] = {"results": results}
+    return payload
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--inputs", nargs="+", default=None)
+    parser.add_argument("--out", default="scoring/scores_train.json")
+    parser.add_argument("--negative-method", default=None)
+    parser.add_argument("--policy", default="checkpoints/codetracer_policy.pt")
+    parser.add_argument("--tokenizer", default="data/downloads/Qwen2.5-1.5B-Instruct")
+    args = parser.parse_args()
+
+    input_paths = args.inputs if args.inputs is not None else discover_inputs()
+    rows = []
+    for item in input_paths:
+        path = Path(item)
+        if path.exists():
+            rows.extend(read_jsonl(path))
+    rows = dedupe_rows(rows)
+    if not rows:
+        raise SystemExit("No output artifacts found to evaluate.")
+
+    membership = split_membership(rows)
+    slice_rows = [row for row in rows if keep_slice(row, membership)]
+    if not slice_rows:
+        raise SystemExit(f"No rows selected for {SLICE} evaluation slice.")
+
+    detector, detector_cls, tokenizer_path = build_detector(args.policy, args.tokenizer)
+    payload = score_rows(slice_rows, args.negative_method, detector, detector_cls, tokenizer_path)
+
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(payload, indent=2))
+
+
+if __name__ == "__main__":
+    main()
