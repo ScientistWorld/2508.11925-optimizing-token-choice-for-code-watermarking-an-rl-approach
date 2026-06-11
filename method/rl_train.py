@@ -13,16 +13,24 @@ from data.humaneval import build_prompt, evaluate_completion, load_humaneval, tr
 from method.codetracer import (
     align_mask_to_vocab,
     detect_ids,
-    green_mask_from_logits,
+    green_mask_st_from_logits,
     load_policy,
     pad_context,
     save_policy,
-    z_score,
 )
 from method.generate import sample_one
 
 
-def replay_logprobs(model, policy, tokenizer, full_ids: list[int], prompt_len: int, completion_ids: list[int]):
+def replay_logprobs(
+    model,
+    policy,
+    tokenizer,
+    full_ids: list[int],
+    prompt_len: int,
+    completion_ids: list[int],
+    gumbel_temperature: float,
+    add_gumbel: bool,
+):
     cfg = policy.cfg
     pad_id = tokenizer.pad_token_id
     logprobs = []
@@ -37,13 +45,19 @@ def replay_logprobs(model, policy, tokenizer, full_ids: list[int], prompt_len: i
         switch_prob = torch.sigmoid(switch_logit)
         hard_switch = (switch_prob > cfg.switch_threshold).float()
         switch_st = hard_switch + switch_prob - switch_prob.detach()
-        green_mask = green_mask_from_logits(green_logits, cfg.gamma)
-        green_mask = align_mask_to_vocab(green_mask, base_logits.shape[-1]).float()
-        modified = base_logits + switch_st.unsqueeze(-1) * cfg.delta * green_mask
+        green_mask_st, hard_green_mask = green_mask_st_from_logits(
+            green_logits,
+            cfg.gamma,
+            temperature=gumbel_temperature,
+            add_gumbel=add_gumbel,
+        )
+        green_mask_st = align_mask_to_vocab(green_mask_st, base_logits.shape[-1]).float()
+        hard_green_mask = align_mask_to_vocab(hard_green_mask, base_logits.shape[-1])
+        modified = base_logits + switch_st.unsqueeze(-1) * cfg.delta * green_mask_st
         logprobs.append(F.log_softmax(modified, dim=-1)[0, token_id])
         if hard_switch.item() < 0.5:
             process_rewards.append(0.0)
-        elif bool(green_mask[0, token_id].item()):
+        elif bool(hard_green_mask[0, token_id].item()):
             process_rewards.append(1.0)
         else:
             process_rewards.append(-2.0)
@@ -61,6 +75,8 @@ def main():
     ap.add_argument("--max-new-tokens", type=int, default=96)
     ap.add_argument("--lr", type=float, default=1e-5)
     ap.add_argument("--clip-eps", type=float, default=0.2)
+    ap.add_argument("--gumbel-temperature", type=float, default=1.0)
+    ap.add_argument("--no-gumbel", action="store_true", help="Disable Gumbel perturbation in RL replay.")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
@@ -104,9 +120,27 @@ def main():
             if not completion_ids:
                 continue
             full_ids = prompt_ids + completion_ids
-            logp, process = replay_logprobs(model, policy, tokenizer, full_ids, len(prompt_ids), completion_ids)
+            logp, process = replay_logprobs(
+                model,
+                policy,
+                tokenizer,
+                full_ids,
+                len(prompt_ids),
+                completion_ids,
+                args.gumbel_temperature,
+                not args.no_gumbel,
+            )
             with torch.no_grad():
-                ref_logp, _ = replay_logprobs(model, ref_policy, tokenizer, full_ids, len(prompt_ids), completion_ids)
+                ref_logp, _ = replay_logprobs(
+                    model,
+                    ref_policy,
+                    tokenizer,
+                    full_ids,
+                    len(prompt_ids),
+                    completion_ids,
+                    args.gumbel_temperature,
+                    not args.no_gumbel,
+                )
             ratio = torch.exp(logp - ref_logp)
             token_adv = adv[rollout_idx] + (process - process.mean()) / (process.std(unbiased=False) + 1e-6)
             clipped = torch.clamp(ratio, 1 - args.clip_eps, 1 + args.clip_eps) * token_adv

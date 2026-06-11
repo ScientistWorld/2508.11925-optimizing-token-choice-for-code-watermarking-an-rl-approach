@@ -22,6 +22,7 @@
 - Continuation audit reran `bash scripts/evaluate.sh` and `python validate.py --compare` after evaluator hardening. Scores were unchanged: base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.5`, `auroc = 91.67`, and `tpr_at_60_fpr = 100.0`.
 - 2026-06-11 continuation prepared MBPP expansion: verified the official Google Research `sanitized-mbpp.json` URL, added it to `scripts/download.sh`, and confirmed canonical MBPP solutions pass the local executor on a smoke subset. MBPP reproduced scores are pending the next GPU job.
 - 2026-06-11 continuation audit found that `eval/` was trusting method-authored `passed` labels. This is fixed: evaluation now independently re-executes saved HumanEval/MBPP completions. Recomputed HumanEval scores matched the existing artifact labels exactly.
+- 2026-06-11 continuation audit found that RL replay used a hard green-list mask, which blocked gradients through the token-set selection central to CodeTracer. The method now uses a straight-through Gumbel top-k relaxation during RL replay, and the default run script now performs SFT plus RL instead of skipping RL. A fresh GPU run is pending, so current tracked milestone is conservatively reset to `method_runs`.
 
 ## Remaining
 
@@ -29,6 +30,7 @@
 - Score the newly added MBPP pipeline and, if it supports the same detection/functionality tradeoff, advance to `core_claim_plus`.
 - Reproduce the reward-ablation table that isolates the effect of separate functional and watermark rewards.
 - Scale the policy and training schedule closer to the paper's 118M-parameter policy and 500-step optimization budget.
+- Revalidate the corrected straight-through Gumbel top-k RL path on HumanEval and MBPP, then restore `core_claim` or higher only if the fresh artifacts support the claimed functionality/detection tradeoff.
 
 ## Issues
 
@@ -38,6 +40,8 @@
 - Qwen2.5 exposes more output-logit rows than tokenizer ids. The policy remains defined over tokenizer ids; method code now pads green masks with `False` for model-only rows before applying CodeTracer's logit bias.
 - HumanEval completion trimming incorrectly dedented generated function bodies, causing syntactically valid indented generations to fail when appended to the prompt. Trimming now preserves indentation.
 - Audit issue fixed: Pass@1 is now recomputed in `eval/` from completions and benchmark tests instead of trusting JSONL `passed` fields from method generation.
+- Audit issue fixed: RL training now routes gradients through CodeTracer's green-list token choice using a straight-through Gumbel top-k relaxation instead of a non-differentiable hard mask.
+- Audit issue fixed: `scripts/run.sh` no longer skips RL by default and regenerates scored artifacts from the corrected training path.
 
 ## Deviations from Paper
 

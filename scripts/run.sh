@@ -13,18 +13,23 @@ set -euo pipefail
 
 cd /home/user
 
-export SFT_STEPS="${SFT_STEPS:-30}"
-export RL_STEPS="${RL_STEPS:-0}"
-export RL_GROUP_SIZE="${RL_GROUP_SIZE:-1}"
-export RL_PROBLEMS="${RL_PROBLEMS:-1}"
+export SFT_STEPS="${SFT_STEPS:-60}"
+export RL_STEPS="${RL_STEPS:-4}"
+export RL_GROUP_SIZE="${RL_GROUP_SIZE:-2}"
+export RL_PROBLEMS="${RL_PROBLEMS:-4}"
 export EVAL_PROBLEMS="${EVAL_PROBLEMS:-24}"
 export MBPP_PROBLEMS="${MBPP_PROBLEMS:-16}"
 export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-128}"
-export FORCE_GENERATE="${FORCE_GENERATE:-0}"
+export FORCE_GENERATE="${FORCE_GENERATE:-1}"
 export POLICY_D_MODEL="${POLICY_D_MODEL:-128}"
 export POLICY_LAYERS="${POLICY_LAYERS:-2}"
 export POLICY_HEADS="${POLICY_HEADS:-4}"
 export POLICY_FF_DIM="${POLICY_FF_DIM:-512}"
 
+rm -f checkpoints/base_humaneval.jsonl checkpoints/codetracer_humaneval.jsonl
+rm -f checkpoints/base_mbpp.jsonl checkpoints/codetracer_mbpp.jsonl
+
+export FORCE_TRAIN=1
 bash scripts/baseline.sh
+export FORCE_TRAIN=0
 bash scripts/method.sh

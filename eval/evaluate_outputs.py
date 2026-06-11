@@ -99,6 +99,13 @@ def detection_label(row: dict, positive_method: str, negative_method: str) -> in
     return None
 
 
+def detection_score(row: dict, detector) -> float:
+    """Score watermark evidence from evaluator-owned detector when available."""
+    if detector is not None:
+        return float(detector.score_text(str(row.get("completion", ""))))
+    return float(row.get("z_score", 0.0))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
@@ -114,7 +121,20 @@ def main():
     ap.add_argument("--out", default="scoring/scores.json")
     ap.add_argument("--positive-method", default="codetracer")
     ap.add_argument("--negative-method", default="base")
+    ap.add_argument("--policy", default="checkpoints/codetracer_policy.pt")
+    ap.add_argument("--tokenizer", default="data/downloads/Qwen2.5-1.5B-Instruct")
     args = ap.parse_args()
+
+    policy_path = Path(args.policy)
+    tokenizer_path = Path(args.tokenizer)
+    detector = None
+    if policy_path.exists() and tokenizer_path.exists():
+        try:
+            from eval.codetracer_detector import CodeTracerDetector
+
+            detector = CodeTracerDetector(policy_path, tokenizer_path)
+        except ModuleNotFoundError as exc:
+            print(f"warning: detector dependencies unavailable ({exc}); using artifact z_score fields")
 
     rows = []
     for item in args.inputs:
@@ -141,7 +161,7 @@ def main():
             }
 
         detection_rows = [
-            (label, float(row.get("z_score", 0.0)))
+            (label, detection_score(row, detector))
             for row in exp_rows
             for label in [detection_label(row, args.positive_method, args.negative_method)]
             if label is not None

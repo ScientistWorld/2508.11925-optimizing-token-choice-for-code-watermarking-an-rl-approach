@@ -36,6 +36,7 @@ environment/container.squashfs
 environment/overlay*.img
 environment/.setup_wrapper.sh
 environment/.overlay.log
+.nv/
 *.squashfs
 *.sif
 *.img

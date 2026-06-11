@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -13,6 +13,11 @@
 - Continuation audit restored `core_claim`: the code implements CodeTracer's learned switch plus green-list logit biasing, artifact-only z-score detection, SFT proxy initialization, and GRPO-style reward optimization rather than a surrogate.
 - Hardened `eval/` to recompute Pass@1 from saved completions and benchmark tests instead of trusting method-authored `passed` fields.
 - Re-running `bash scripts/evaluate.sh && python validate.py --compare` kept the HumanEval scores unchanged.
+
+### [2026-06-11 10:11] - method_runs
+- Continued audit found the RL replay used a hard top-k green mask, so reward optimization did not provide a faithful gradient path for CodeTracer's token-set selection.
+- Added a straight-through Gumbel top-k relaxation for RL training and changed the default job script to run SFT plus RL from a regenerated checkpoint.
+- Milestone is reset to `method_runs` until the submitted fixed job revalidates the detection/functionality tradeoff.
 
 ## Stop Justification
 - Active reproduction remains in progress; no stop signal has been issued.

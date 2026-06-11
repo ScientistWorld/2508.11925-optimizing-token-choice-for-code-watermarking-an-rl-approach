@@ -35,7 +35,8 @@ if [ "${RL_STEPS:-6}" != "0" ]; then
     --steps "${RL_STEPS:-6}" \
     --group-size "${RL_GROUP_SIZE:-2}" \
     --problems "${RL_PROBLEMS:-8}" \
-    --max-new-tokens "${MAX_NEW_TOKENS:-96}"
+    --max-new-tokens "${MAX_NEW_TOKENS:-96}" \
+    --gumbel-temperature "${GUMBEL_TEMPERATURE:-1.0}"
 else
   echo "Skipping RL because RL_STEPS=0"
 fi

@@ -73,6 +73,36 @@ def green_mask_from_logits(green_logits: torch.Tensor, gamma: float) -> torch.Te
     return mask
 
 
+def green_mask_st_from_logits(
+    green_logits: torch.Tensor,
+    gamma: float,
+    temperature: float = 1.0,
+    add_gumbel: bool = True,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Straight-through differentiable green-list selection.
+
+    CodeTracer optimizes token-set choices, not just the watermark switch.  The
+    forward pass uses a hard top-k green list while the backward pass follows a
+    temperature-controlled soft relaxation, optionally perturbed by Gumbel noise
+    as in the paper's Gumbel-Top-k training path.
+    """
+    k = max(1, int(math.floor(gamma * green_logits.shape[-1])))
+    scores = green_logits
+    if add_gumbel:
+        eps = torch.finfo(green_logits.dtype).eps if green_logits.is_floating_point() else 1e-6
+        uniform = torch.rand_like(green_logits).clamp_(float(eps), 1.0 - float(eps))
+        scores = green_logits - torch.log(-torch.log(uniform))
+
+    top = torch.topk(scores, k=k, dim=-1).indices
+    hard = torch.zeros_like(green_logits)
+    hard.scatter_(dim=-1, index=top, value=1.0)
+
+    temp = max(float(temperature), 1e-6)
+    soft = F.softmax(scores / temp, dim=-1) * float(k)
+    straight_through = hard + soft - soft.detach()
+    return straight_through, hard.bool()
+
+
 def align_mask_to_vocab(mask: torch.Tensor, vocab_size: int) -> torch.Tensor:
     """Match a policy mask to the model logit dimension.
 
