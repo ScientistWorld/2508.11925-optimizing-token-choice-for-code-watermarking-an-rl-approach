@@ -1,0 +1,55 @@
+{
+  "experiments": {
+    "ablation_rewards": {
+      "results": {
+        "base": {
+          "pass_at_1": 50.0
+        },
+        "codetracer": {
+          "pass_at_1": 41.666666666666664,
+          "auroc": 59.02777777777778,
+          "tpr_at_10_fpr": 33.33333333333333,
+          "tpr_at_60_fpr": 66.66666666666666
+        },
+        "without_outcome_advantage": {
+          "pass_at_1": 41.666666666666664,
+          "auroc": 59.02777777777778,
+          "tpr_at_10_fpr": 33.33333333333333,
+          "tpr_at_60_fpr": 66.66666666666666
+        },
+        "without_process_advantage": {
+          "pass_at_1": 41.666666666666664,
+          "auroc": 57.986111111111114,
+          "tpr_at_10_fpr": 33.33333333333333,
+          "tpr_at_60_fpr": 58.333333333333336
+        }
+      }
+    },
+    "humaneval_core": {
+      "results": {
+        "base": {
+          "pass_at_1": 58.333333333333336
+        },
+        "codetracer": {
+          "pass_at_1": 58.333333333333336,
+          "auroc": 59.375,
+          "tpr_at_10_fpr": 25.0,
+          "tpr_at_60_fpr": 66.66666666666666
+        }
+      }
+    },
+    "mbpp_core": {
+      "results": {
+        "base": {
+          "pass_at_1": 16.666666666666668
+        },
+        "codetracer": {
+          "pass_at_1": 16.666666666666668,
+          "auroc": 60.416666666666664,
+          "tpr_at_10_fpr": 33.33333333333333,
+          "tpr_at_60_fpr": 83.33333333333334
+        }
+      }
+    }
+  }
+}
