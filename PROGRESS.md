@@ -6,6 +6,7 @@
 - Implemented a scaled CodeTracer reproduction: transformer watermark policy, selective green-list logit biasing, z-score detector, SFT proxy initialization, and a small reward optimization loop using execution and watermark rewards.
 - Implemented artifact-based HumanEval evaluation; `eval/` reads JSONL outputs and does not import `method/`.
 - Continuation audit on 2026-06-11 confirmed the implementation is a real scaled CodeTracer pipeline rather than a surrogate. The evaluator was hardened to derive detector labels from evaluator-controlled method names instead of trusting artifact-provided labels.
+- Added MBPP benchmark loading/execution support and wired MBPP generation artifacts into the reusable evaluator. The next submitted job will generate baseline and CodeTracer MBPP artifacts before any higher milestone is claimed.
 
 ## Results
 
@@ -19,10 +20,12 @@
 - Job `4326dfa7-8fe` expanded the final scored setting to 24 HumanEval tasks with the fixed trained policy. Final `scoring/scores.json` results are: base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.5`, `auroc = 91.67`, and `tpr_at_60_fpr = 100.0`.
 - Final status is `core_claim`: CodeTracer's actual selective token-biasing and detector pipeline produces a strong artifact-only watermark signal while retaining substantial functional correctness on the scaled HumanEval evaluation.
 - Continuation audit reran `bash scripts/evaluate.sh` and `python validate.py --compare` after evaluator hardening. Scores were unchanged: base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.5`, `auroc = 91.67`, and `tpr_at_60_fpr = 100.0`.
+- 2026-06-11 continuation prepared MBPP expansion: verified the official Google Research `sanitized-mbpp.json` URL, added it to `scripts/download.sh`, and confirmed canonical MBPP solutions pass the local executor on a smoke subset. MBPP reproduced scores are pending the next GPU job.
 
 ## Remaining
 
 - Reproduce additional benchmark families from the paper, especially MBPP and more HumanEvalPack languages.
+- Score the newly added MBPP pipeline and, if it supports the same detection/functionality tradeoff, advance to `core_claim_plus`.
 - Reproduce the reward-ablation table that isolates the effect of separate functional and watermark rewards.
 - Scale the policy and training schedule closer to the paper's 118M-parameter policy and 500-step optimization budget.
 

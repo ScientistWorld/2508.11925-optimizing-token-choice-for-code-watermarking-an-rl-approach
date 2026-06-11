@@ -38,12 +38,28 @@ if [ "${FORCE_GENERATE:-0}" = "1" ] || [ ! -e checkpoints/base_humaneval.jsonl ]
   python -m method.generate \
     --model data/downloads/Qwen2.5-1.5B-Instruct \
     --policy checkpoints/codetracer_policy.pt \
+    --benchmark humaneval \
     --mode base \
     --out checkpoints/base_humaneval.jsonl \
     --problems "${EVAL_PROBLEMS:-24}" \
     --max-new-tokens "${MAX_NEW_TOKENS:-128}"
 else
   echo "Using existing checkpoints/base_humaneval.jsonl"
+fi
+
+if [ "${MBPP_PROBLEMS:-0}" != "0" ]; then
+  if [ "${FORCE_GENERATE:-0}" = "1" ] || [ ! -e checkpoints/base_mbpp.jsonl ]; then
+    python -m method.generate \
+      --model data/downloads/Qwen2.5-1.5B-Instruct \
+      --policy checkpoints/codetracer_policy.pt \
+      --benchmark mbpp \
+      --mode base \
+      --out checkpoints/base_mbpp.jsonl \
+      --problems "${MBPP_PROBLEMS:-16}" \
+      --max-new-tokens "${MAX_NEW_TOKENS:-128}"
+  else
+    echo "Using existing checkpoints/base_mbpp.jsonl"
+  fi
 fi
 
 bash scripts/evaluate.sh

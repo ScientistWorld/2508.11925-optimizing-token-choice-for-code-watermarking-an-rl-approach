@@ -10,6 +10,7 @@ from torch.optim import AdamW
 from transformers import AutoTokenizer
 
 from data.humaneval import load_humaneval
+from data.mbpp import load_mbpp
 from method.codetracer import CodeTracerConfig, WatermarkPolicy, save_policy
 
 
@@ -18,6 +19,20 @@ def examples_from_humaneval(tokenizer, limit: int, context_size: int, max_exampl
     examples = []
     for row in rows:
         ids = tokenizer.encode(row["prompt"] + row["canonical_solution"], add_special_tokens=False)
+        for i in range(1, len(ids)):
+            ctx = ids[max(0, i - context_size):i]
+            if len(ctx) < context_size:
+                ctx = [tokenizer.pad_token_id] * (context_size - len(ctx)) + ctx
+            examples.append((ctx, ids[i]))
+    random.shuffle(examples)
+    return examples[:max_examples]
+
+
+def examples_from_mbpp(tokenizer, limit: int, context_size: int, max_examples: int):
+    rows = load_mbpp(limit=limit)
+    examples = []
+    for row in rows:
+        ids = tokenizer.encode(row["prompt"] + "\n" + row["code"], add_special_tokens=False)
         for i in range(1, len(ids)):
             ctx = ids[max(0, i - context_size):i]
             if len(ctx) < context_size:
@@ -58,6 +73,11 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     policy.to(device)
     examples = examples_from_humaneval(tokenizer, args.problems, cfg.context_size, args.steps * args.batch_size)
+    examples.extend(
+        examples_from_mbpp(tokenizer, args.problems, cfg.context_size, args.steps * args.batch_size)
+    )
+    random.shuffle(examples)
+    examples = examples[: args.steps * args.batch_size]
     opt = AdamW(policy.parameters(), lr=args.lr)
 
     policy.train()

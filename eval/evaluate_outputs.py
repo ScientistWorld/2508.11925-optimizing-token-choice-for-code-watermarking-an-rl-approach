@@ -70,7 +70,16 @@ def detection_label(row: dict, positive_method: str, negative_method: str) -> in
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--inputs", nargs="+", default=["checkpoints/base_humaneval.jsonl", "checkpoints/codetracer_humaneval.jsonl"])
+    ap.add_argument(
+        "--inputs",
+        nargs="+",
+        default=[
+            "checkpoints/base_humaneval.jsonl",
+            "checkpoints/codetracer_humaneval.jsonl",
+            "checkpoints/base_mbpp.jsonl",
+            "checkpoints/codetracer_mbpp.jsonl",
+        ],
+    )
     ap.add_argument("--out", default="scoring/scores.json")
     ap.add_argument("--positive-method", default="codetracer")
     ap.add_argument("--negative-method", default="base")
@@ -84,35 +93,41 @@ def main():
     if not rows:
         raise SystemExit("No output artifacts found to evaluate.")
 
-    results = {}
-    by_method = {}
+    payload = {"experiments": {}}
+    by_experiment = {}
     for row in rows:
-        by_method.setdefault(row["method"], []).append(row)
-    for method, group in by_method.items():
-        results[method] = {
-            "pass_at_1": 100.0 * sum(bool(r["passed"]) for r in group) / len(group),
-        }
+        by_experiment.setdefault(row.get("experiment", "humaneval_core"), []).append(row)
 
-    detection_rows = [
-        (label, float(row.get("z_score", 0.0)))
-        for row in rows
-        for label in [detection_label(row, args.positive_method, args.negative_method)]
-        if label is not None
-    ]
-    labels = [label for label, _score in detection_rows]
-    scores = [score for _label, score in detection_rows]
-    if len(set(labels)) == 2:
-        detection = {
-            "auroc": 100.0 * float(roc_auc(labels, scores)),
-            "tpr_at_60_fpr": 100.0 * tpr_at_fpr(labels, scores, 0.60),
-        }
-        # Detection is a two-class comparison between unwatermarked and
-        # watermarked artifacts. Attach it to the positive-label method so
-        # scores.json mirrors the paper's proposed-method result.
-        if args.positive_method in results:
-            results[args.positive_method].update(detection)
+    for experiment, exp_rows in sorted(by_experiment.items()):
+        results = {}
+        by_method = {}
+        for row in exp_rows:
+            by_method.setdefault(row["method"], []).append(row)
+        for method, group in by_method.items():
+            results[method] = {
+                "pass_at_1": 100.0 * sum(bool(r["passed"]) for r in group) / len(group),
+            }
 
-    payload = {"experiments": {"humaneval_core": {"results": results}}}
+        detection_rows = [
+            (label, float(row.get("z_score", 0.0)))
+            for row in exp_rows
+            for label in [detection_label(row, args.positive_method, args.negative_method)]
+            if label is not None
+        ]
+        labels = [label for label, _score in detection_rows]
+        scores = [score for _label, score in detection_rows]
+        if len(set(labels)) == 2:
+            detection = {
+                "auroc": 100.0 * float(roc_auc(labels, scores)),
+                "tpr_at_60_fpr": 100.0 * tpr_at_fpr(labels, scores, 0.60),
+            }
+            # Detection is a two-class comparison between unwatermarked and
+            # watermarked artifacts. Attach it to the positive-label method so
+            # scores.json mirrors the paper's proposed-method result.
+            if args.positive_method in results:
+                results[args.positive_method].update(detection)
+
+        payload["experiments"][experiment] = {"results": results}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")

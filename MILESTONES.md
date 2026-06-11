@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
+### [2026-06-11 10:02] - core_claim
+- Verified the scaled CodeTracer pipeline on HumanEval: the frozen LLM plus learned watermark policy runs end to end, the detector separates protected from unprotected artifacts, and generated code retains non-trivial functional correctness.
+- Current HumanEval scores are base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.50`, `auroc = 91.67`, and `tpr_at_60_fpr = 100.00`.
+- Added MBPP data loading and runner integration for a follow-up expansion job; not claiming `core_claim_plus` until that job completes and scores validate.
+
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Active reproduction remains in progress; no stop signal has been issued.

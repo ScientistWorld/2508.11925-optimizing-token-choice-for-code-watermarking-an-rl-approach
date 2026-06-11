@@ -9,8 +9,8 @@
 #
 # Update the storage estimate below as you add downloads.
 #
-# Estimated total download size: ~3.2 GB
-# Estimated disk usage after extraction: ~3.2 GB
+# Estimated total download size: ~3.3 GB
+# Estimated disk usage after extraction: ~3.3 GB
 #
 # Downloads are written to workspace-local paths so a fresh clone can
 # reproduce the environment without machine-specific caches.
@@ -24,6 +24,10 @@ mkdir -p data/downloads
 [ -e data/downloads/HumanEval.jsonl.gz ] || \
   curl -L https://raw.githubusercontent.com/openai/human-eval/master/data/HumanEval.jsonl.gz \
     -o data/downloads/HumanEval.jsonl.gz
+
+[ -e data/downloads/sanitized-mbpp.json ] || \
+  curl -L https://raw.githubusercontent.com/google-research/google-research/master/mbpp/sanitized-mbpp.json \
+    -o data/downloads/sanitized-mbpp.json
 
 [ -e data/downloads/Qwen2.5-1.5B-Instruct ] || \
   huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \

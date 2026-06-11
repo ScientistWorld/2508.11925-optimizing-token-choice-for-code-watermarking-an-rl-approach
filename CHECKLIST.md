@@ -31,6 +31,7 @@
 
 ## Data
 - [x] HumanEval acquired in `data/downloads/`
+- [x] MBPP download scripted and local executor added
 - [x] Qwen2.5-1.5B-Instruct linked from shared model cache
 
 ## Milestones

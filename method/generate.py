@@ -6,7 +6,7 @@ import random
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from data.humaneval import build_prompt, evaluate_completion, load_humaneval, trim_completion
+from data import humaneval, mbpp
 from method.codetracer import (
     align_mask_to_vocab,
     detect_ids,
@@ -41,7 +41,7 @@ def sample_one(model, tokenizer, prompt: str, policy, mode: str, max_new_tokens:
             break
     completion_ids = generated[0, prompt_len:].tolist()
     completion = tokenizer.decode(completion_ids, skip_special_tokens=True)
-    return trim_completion(completion), completion_ids
+    return completion, completion_ids
 
 
 def main():
@@ -50,6 +50,7 @@ def main():
     ap.add_argument("--policy", default="checkpoints/codetracer_policy.pt")
     ap.add_argument("--out", default="checkpoints/codetracer_humaneval.jsonl")
     ap.add_argument("--mode", choices=["base", "codetracer"], default="codetracer")
+    ap.add_argument("--benchmark", choices=["humaneval", "mbpp"], default="humaneval")
     ap.add_argument("--problems", type=int, default=24)
     ap.add_argument("--max-new-tokens", type=int, default=192)
     ap.add_argument("--seed", type=int, default=42)
@@ -68,19 +69,34 @@ def main():
     policy = load_policy(args.policy, map_location=model.device)
     policy.to(model.device).eval()
 
+    if args.benchmark == "humaneval":
+        benchmark = humaneval
+        experiment = "humaneval_core"
+        default_task_id = lambda row: row["task_id"]
+    else:
+        benchmark = mbpp
+        experiment = "mbpp_core"
+        default_task_id = lambda row: f"mbpp/{row['task_id']}"
+
+    problems = (
+        benchmark.load_humaneval(limit=args.problems)
+        if args.benchmark == "humaneval"
+        else benchmark.load_mbpp(limit=args.problems)
+    )
     rows = []
-    for idx, problem in enumerate(load_humaneval(limit=args.problems)):
-        prompt = build_prompt(problem)
+    for idx, problem in enumerate(problems):
+        prompt = benchmark.build_prompt(problem)
         completion, completion_ids = sample_one(
             model, tokenizer, prompt, policy, args.mode, args.max_new_tokens, args.seed + idx
         )
-        execution = evaluate_completion(problem, completion)
+        completion = benchmark.trim_completion(completion)
+        execution = benchmark.evaluate_completion(problem, completion)
         detection = detect_ids(policy, completion_ids, tokenizer.pad_token_id, model.device)
         row = {
-            "experiment": "humaneval_core",
+            "experiment": experiment,
             "method": args.mode,
             "label": 1 if args.mode == "codetracer" else 0,
-            "task_id": problem["task_id"],
+            "task_id": default_task_id(problem),
             "completion": completion,
             "passed": bool(execution["passed"]),
             **detection,
