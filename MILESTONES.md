@@ -21,4 +21,4 @@
 - Verified the method executes end-to-end through training, generation, detection, and artifact-based evaluation.
 
 ## Stop Justification
-- Completed at milestone `core_claim`. The central claim is demonstrated on a scaled HumanEval setting: protected code is statistically detectable from code artifacts while retaining non-trivial functional correctness. Remaining work for higher milestones is broader coverage of MBPP, HumanEvalPack, robustness attacks, and reward ablations.
+- Completed at milestone `core_claim`.
