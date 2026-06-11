@@ -6,6 +6,7 @@
       "primary_metric": "auroc",
       "metrics": {
         "pass_at_1": {"higher_is_better": true, "coefficient": 0.8, "description": "Functional correctness of the first saved completion on HumanEval tasks."},
+        "pass_at_10": {"higher_is_better": true, "coefficient": 0.0, "description": "Reference-only paper metric retained for published results; the split harness does not score it from single-completion artifacts."},
         "auroc": {"higher_is_better": true, "coefficient": 1.0, "description": "Threshold-free separation between watermarked and unwatermarked HumanEval completions."},
         "tpr_at_10_fpr": {"higher_is_better": true, "coefficient": 0.4, "description": "Strict detector operating point that catches methods tuned only to a loose false-positive budget."},
         "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5, "description": "Paper-aligned detector operating point at a permissive false-positive budget."}
@@ -24,6 +25,7 @@
       "primary_metric": "auroc",
       "metrics": {
         "pass_at_1": {"higher_is_better": true, "coefficient": 0.8, "description": "Functional correctness of the first saved completion on MBPP tasks."},
+        "pass_at_10": {"higher_is_better": true, "coefficient": 0.0, "description": "Reference-only paper metric retained for published results; the split harness does not score it from single-completion artifacts."},
         "auroc": {"higher_is_better": true, "coefficient": 1.0, "description": "Threshold-free separation between watermarked and unwatermarked MBPP completions."},
         "tpr_at_10_fpr": {"higher_is_better": true, "coefficient": 0.4, "description": "Strict detector operating point that catches methods tuned only to a loose false-positive budget."},
         "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5, "description": "Paper-aligned detector operating point at a permissive false-positive budget."}

@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Improvements: removed uncomputable pass_at_10 active metric, added tpr_at_10_fpr triangulation, required per-slice task coverage, added DESIGN_NOTES.md. Notes: no train/test score stubs present; bash -n passed."
+notes: "Improvements: kept pass_at_10 as zero-weight reference-only metric, added tpr_at_10_fpr triangulation, required per-slice task coverage, added DESIGN_NOTES.md. Notes: validate.py and bash -n checks passed; no train/test score stubs present."

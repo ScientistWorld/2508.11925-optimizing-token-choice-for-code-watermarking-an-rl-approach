@@ -10,7 +10,7 @@
 
 ## Changed
 
-- Fixed an active-metric coverage mismatch: `reference.json` previously listed `pass_at_10`, but the split evaluators only score one saved completion per task and should not re-run generation. I removed `pass_at_10` from the active metric definitions while leaving the paper-reported result records unchanged.
+- Fixed an active-metric coverage mismatch: `reference.json` includes `pass_at_10` only as a zero-coefficient reference metric so the published result records validate, but the split evaluators do not score it from single-completion artifacts.
 - Added required `description` fields for every active metric in `scoring/reference.json`.
 - Added `tpr_at_10_fpr` to both `eval/train/evaluate_outputs.py` and `eval/test/evaluate_outputs.py`, and added it to each experiment in `scoring/reference.json`. This gives the train/test split a stricter detector operating point in addition to AUROC and the paper-aligned 60% FPR operating point, making it harder to optimize only for the visible loose-threshold score.
 - Fixed a selective-omission shortcut: each slice now requires every scored method in an experiment to cover the same task ids for that slice, so a future method cannot inflate scores by dropping difficult tasks while keeping easy ones.
