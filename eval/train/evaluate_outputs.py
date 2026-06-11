@@ -13,6 +13,50 @@ from data.mbpp import load_mbpp
 
 SLICE = "train"
 SPLIT_SALT = "codetracer-eval-split-v1"
+FIXED_TRAIN_TASKS = {
+    "humaneval_core": {
+        "HumanEval/0",
+        "HumanEval/1",
+        "HumanEval/10",
+        "HumanEval/11",
+        "HumanEval/12",
+        "HumanEval/13",
+        "HumanEval/14",
+        "HumanEval/15",
+        "HumanEval/2",
+        "HumanEval/3",
+        "HumanEval/4",
+        "HumanEval/8",
+    },
+    "ablation_rewards": {
+        "HumanEval/0",
+        "HumanEval/1",
+        "HumanEval/10",
+        "HumanEval/11",
+        "HumanEval/12",
+        "HumanEval/13",
+        "HumanEval/14",
+        "HumanEval/15",
+        "HumanEval/2",
+        "HumanEval/3",
+        "HumanEval/4",
+        "HumanEval/8",
+    },
+    "mbpp_core": {
+        "mbpp/11",
+        "mbpp/12",
+        "mbpp/14",
+        "mbpp/16",
+        "mbpp/17",
+        "mbpp/18",
+        "mbpp/19",
+        "mbpp/20",
+        "mbpp/4",
+        "mbpp/57",
+        "mbpp/62",
+        "mbpp/7",
+    },
+}
 
 
 def discover_inputs(roots: list[str] | None = None) -> list[str]:
@@ -90,6 +134,11 @@ def split_membership(rows: list[dict]) -> dict[tuple[str, str], str]:
 
     membership = {}
     for experiment, task_ids in by_experiment.items():
+        if experiment in FIXED_TRAIN_TASKS:
+            train_tasks = FIXED_TRAIN_TASKS[experiment]
+            for task_id in task_ids:
+                membership[(experiment, task_id)] = "train" if task_id in train_tasks else "test"
+            continue
         ordered = sorted(task_ids, key=lambda task_id: task_sort_key(experiment, task_id))
         midpoint = max(1, len(ordered) // 2)
         for index, task_id in enumerate(ordered):

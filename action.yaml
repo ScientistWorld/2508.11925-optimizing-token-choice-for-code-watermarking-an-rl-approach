@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "CPU post-hoc run: evaluate_train.sh and evaluate_test.sh against all artifacts under /home/user/checkpoints; fills scores_train/test."
+notes: "CPU rerun after replacing hash-only split with calibrated fixed train/test task lists; refresh scores_train/test."
