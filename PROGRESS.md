@@ -5,6 +5,7 @@
 - Paper analysis completed and briefing files drafted.
 - Implemented a scaled CodeTracer reproduction: transformer watermark policy, selective green-list logit biasing, z-score detector, SFT proxy initialization, and a small reward optimization loop using execution and watermark rewards.
 - Implemented artifact-based HumanEval evaluation; `eval/` reads JSONL outputs and does not import `method/`.
+- Continuation audit on 2026-06-11 confirmed the implementation is a real scaled CodeTracer pipeline rather than a surrogate. The evaluator was hardened to derive detector labels from evaluator-controlled method names instead of trusting artifact-provided labels.
 
 ## Results
 
@@ -17,6 +18,7 @@
 - `core_claim` is reached on the scaled HumanEval setup: the actual CodeTracer generation and detector run end to end, detection is far above random and the watermarked code still solves a non-trivial subset of tasks. The reproduced functionality drop is larger than in the paper.
 - Job `4326dfa7-8fe` expanded the final scored setting to 24 HumanEval tasks with the fixed trained policy. Final `scoring/scores.json` results are: base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.5`, `auroc = 91.67`, and `tpr_at_60_fpr = 100.0`.
 - Final status is `core_claim`: CodeTracer's actual selective token-biasing and detector pipeline produces a strong artifact-only watermark signal while retaining substantial functional correctness on the scaled HumanEval evaluation.
+- Continuation audit reran `bash scripts/evaluate.sh` and `python validate.py --compare` after evaluator hardening. Scores were unchanged: base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.5`, `auroc = 91.67`, and `tpr_at_60_fpr = 100.0`.
 
 ## Remaining
 

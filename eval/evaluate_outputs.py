@@ -53,10 +53,27 @@ def tpr_at_fpr(labels, scores, target_fpr=0.60):
     return best_tpr
 
 
+def detection_label(row: dict, positive_method: str, negative_method: str) -> int | None:
+    """Return a detector label from evaluator-controlled method names.
+
+    Artifact rows include a `label` field for transparency, but the evaluator
+    should not trust submitted labels. A future method can replace generation
+    code and artifacts while preserving this method-name contract.
+    """
+    method = row.get("method")
+    if method == positive_method:
+        return 1
+    if method == negative_method:
+        return 0
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--inputs", nargs="+", default=["checkpoints/base_humaneval.jsonl", "checkpoints/codetracer_humaneval.jsonl"])
     ap.add_argument("--out", default="scoring/scores.json")
+    ap.add_argument("--positive-method", default="codetracer")
+    ap.add_argument("--negative-method", default="base")
     args = ap.parse_args()
 
     rows = []
@@ -76,8 +93,14 @@ def main():
             "pass_at_1": 100.0 * sum(bool(r["passed"]) for r in group) / len(group),
         }
 
-    labels = [int(r["label"]) for r in rows]
-    scores = [float(r.get("z_score", 0.0)) for r in rows]
+    detection_rows = [
+        (label, float(row.get("z_score", 0.0)))
+        for row in rows
+        for label in [detection_label(row, args.positive_method, args.negative_method)]
+        if label is not None
+    ]
+    labels = [label for label, _score in detection_rows]
+    scores = [score for _label, score in detection_rows]
     if len(set(labels)) == 2:
         detection = {
             "auroc": 100.0 * float(roc_auc(labels, scores)),
@@ -86,9 +109,8 @@ def main():
         # Detection is a two-class comparison between unwatermarked and
         # watermarked artifacts. Attach it to the positive-label method so
         # scores.json mirrors the paper's proposed-method result.
-        for method, group in by_method.items():
-            if any(int(r["label"]) == 1 for r in group):
-                results[method].update(detection)
+        if args.positive_method in results:
+            results[args.positive_method].update(detection)
 
     payload = {"experiments": {"humaneval_core": {"results": results}}}
     out = Path(args.out)

@@ -5,4 +5,4 @@ action: done
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Validated scaled CodeTracer reproduction on HumanEval: artifact-only watermark detection is strong while functional correctness remains non-trivial. Environment and scoring files are packaged."
+notes: "Continuation audit restored core_claim. Fixed evaluator label trust issue, reran evaluate and validate; scaled CodeTracer HumanEval scores remain valid."

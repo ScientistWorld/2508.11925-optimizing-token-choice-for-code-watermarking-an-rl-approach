@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-06-11 09:55] - core_claim
+- Continuation audit restored `core_claim` after reviewing `method/`, `eval/`, scripts, scoring files, and briefing documents.
+- Confirmed the method code implements CodeTracer's actual computation at scaled size: transformer watermark policy, selective green-list logit biasing during generation, artifact-only z-score detection, SFT proxy initialization, and GRPO-style reward optimization.
+- Fixed an evaluator honesty issue by deriving detector labels from evaluator-controlled method names rather than trusting JSONL artifact labels.
+- Re-ran `bash scripts/evaluate.sh` and `python validate.py --compare`; scores remained base `pass_at_1 = 41.67`, CodeTracer `pass_at_1 = 37.50`, `auroc = 91.67`, `tpr_at_60_fpr = 100.00`, with all validation checks passing.
+
 ### [2026-06-11 09:53] - core_claim
 - Packaged and validated a scaled CodeTracer reproduction on HumanEval.
 - The implementation runs the paper's actual adaptive in-generation watermarking pipeline: a trainable transformer watermark policy predicts selective watermark switches and green-token logits, generation applies CodeTracer's green-list logit bias, and detection reconstructs watermark decisions from generated code artifacts.
