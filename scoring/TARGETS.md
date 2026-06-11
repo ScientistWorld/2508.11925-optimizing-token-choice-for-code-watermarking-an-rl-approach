@@ -25,3 +25,10 @@ Tests the same artifact-only detection and functionality tradeoff on MBPP Python
 - **Metric**: tpr_at_60_fpr (higher is better)
 - **Metric**: pass_at_1 (higher is better; both baseline and CodeTracer should be non-zero for this target to be considered useful)
 - **How to run**: set `MBPP_PROBLEMS` to a positive value, then run `bash scripts/baseline.sh && bash scripts/method.sh && bash scripts/evaluate.sh`.
+
+## Secondary: ablation_rewards
+Tests whether protected-code detection degrades when reward components are removed while keeping the same benchmark and generation budget.
+- **Metric**: auroc (higher is better)
+- **Metric**: tpr_at_60_fpr (higher is better)
+- **Metric**: pass_at_1 (higher is better; ablations should remain functionally non-trivial)
+- **How to run**: `bash scripts/ablation.sh` after data and model downloads are available.

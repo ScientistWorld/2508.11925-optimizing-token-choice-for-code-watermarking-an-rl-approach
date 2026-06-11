@@ -11,7 +11,7 @@ from data.mbpp import load_mbpp
 
 
 def load_problem_index(experiment: str) -> dict[str, dict]:
-    if experiment == "humaneval_core":
+    if experiment in {"humaneval_core", "ablation_rewards"}:
         return {row["task_id"]: row for row in load_humaneval()}
     if experiment == "mbpp_core":
         return {f"mbpp/{row['task_id']}": row for row in load_mbpp()}
@@ -29,7 +29,7 @@ def evaluate_row_pass(row: dict, problem_index: dict[str, dict]) -> bool:
         return bool(row.get("passed", False))
     completion = str(row.get("completion", ""))
     experiment = row.get("experiment", "humaneval_core")
-    if experiment == "humaneval_core":
+    if experiment in {"humaneval_core", "ablation_rewards"}:
         return bool(evaluate_humaneval_completion(problem, completion)["passed"])
     if experiment == "mbpp_core":
         return bool(evaluate_mbpp_completion(problem, completion)["passed"])
@@ -99,8 +99,23 @@ def detection_label(row: dict, positive_method: str, negative_method: str) -> in
     return None
 
 
-def detection_score(row: dict, detector) -> float:
+def detection_score(
+    row: dict,
+    detector,
+    detector_cache: dict | None = None,
+    detector_cls=None,
+    tokenizer_path: Path | None = None,
+    policy_override: str | None = None,
+) -> float:
     """Score watermark evidence from evaluator-owned detector when available."""
+    row_policy = policy_override or row.get("detector_policy")
+    if detector_cache is not None and detector_cls is not None and tokenizer_path is not None and row_policy:
+        policy_path = Path(str(row_policy))
+        if policy_path.exists():
+            key = str(policy_path)
+            if key not in detector_cache:
+                detector_cache[key] = detector_cls(policy_path, tokenizer_path)
+            return float(detector_cache[key].score_text(str(row.get("completion", ""))))
     if detector is not None:
         return float(detector.score_text(str(row.get("completion", ""))))
     return float(row.get("z_score", 0.0))
@@ -116,6 +131,10 @@ def main():
             "checkpoints/codetracer_humaneval.jsonl",
             "checkpoints/base_mbpp.jsonl",
             "checkpoints/codetracer_mbpp.jsonl",
+            "checkpoints/base_ablation_humaneval.jsonl",
+            "checkpoints/codetracer_ablation_humaneval.jsonl",
+            "checkpoints/without_process_humaneval.jsonl",
+            "checkpoints/without_outcome_humaneval.jsonl",
         ],
     )
     ap.add_argument("--out", default="scoring/scores.json")
@@ -128,10 +147,13 @@ def main():
     policy_path = Path(args.policy)
     tokenizer_path = Path(args.tokenizer)
     detector = None
+    detector_cls = None
+    detector_cache = {}
     if policy_path.exists() and tokenizer_path.exists():
         try:
             from eval.codetracer_detector import CodeTracerDetector
 
+            detector_cls = CodeTracerDetector
             detector = CodeTracerDetector(policy_path, tokenizer_path)
         except ModuleNotFoundError as exc:
             print(f"warning: detector dependencies unavailable ({exc}); using artifact z_score fields")
@@ -160,24 +182,46 @@ def main():
                 "pass_at_1": 100.0 * sum(evaluate_row_pass(r, problem_index) for r in group) / len(group),
             }
 
-        detection_rows = [
-            (label, detection_score(row, detector))
-            for row in exp_rows
-            for label in [detection_label(row, args.positive_method, args.negative_method)]
-            if label is not None
-        ]
-        labels = [label for label, _score in detection_rows]
-        scores = [score for _label, score in detection_rows]
-        if len(set(labels)) == 2:
-            detection = {
-                "auroc": 100.0 * float(roc_auc(labels, scores)),
-                "tpr_at_60_fpr": 100.0 * tpr_at_fpr(labels, scores, 0.60),
-            }
-            # Detection is a two-class comparison between unwatermarked and
-            # watermarked artifacts. Attach it to the positive-label method so
-            # scores.json mirrors the paper's proposed-method result.
-            if args.positive_method in results:
-                results[args.positive_method].update(detection)
+        negative_rows = by_method.get(args.negative_method, [])
+        if negative_rows:
+            negative_scores = [
+                detection_score(row, detector, detector_cache, detector_cls, tokenizer_path) for row in negative_rows
+            ]
+            for method, group in by_method.items():
+                if method == args.negative_method:
+                    continue
+                method_policy = next((str(r["detector_policy"]) for r in group if r.get("detector_policy")), None)
+                labels = [0] * len(negative_rows) + [1] * len(group)
+                scores = negative_scores + [
+                    detection_score(
+                        row,
+                        detector,
+                        detector_cache,
+                        detector_cls,
+                        tokenizer_path,
+                        policy_override=method_policy,
+                    )
+                    for row in group
+                ]
+                if method_policy:
+                    scores[: len(negative_rows)] = [
+                        detection_score(
+                            row,
+                            detector,
+                            detector_cache,
+                            detector_cls,
+                            tokenizer_path,
+                            policy_override=method_policy,
+                        )
+                        for row in negative_rows
+                    ]
+                if len(set(labels)) == 2:
+                    results[method].update(
+                        {
+                            "auroc": 100.0 * float(roc_auc(labels, scores)),
+                            "tpr_at_60_fpr": 100.0 * tpr_at_fpr(labels, scores, 0.60),
+                        }
+                    )
 
         payload["experiments"][experiment] = {"results": results}
     out = Path(args.out)

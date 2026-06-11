@@ -26,11 +26,19 @@ export POLICY_D_MODEL="${POLICY_D_MODEL:-128}"
 export POLICY_LAYERS="${POLICY_LAYERS:-2}"
 export POLICY_HEADS="${POLICY_HEADS:-4}"
 export POLICY_FF_DIM="${POLICY_FF_DIM:-512}"
+export RUN_ABLATIONS="${RUN_ABLATIONS:-1}"
 
 rm -f checkpoints/base_humaneval.jsonl checkpoints/codetracer_humaneval.jsonl
 rm -f checkpoints/base_mbpp.jsonl checkpoints/codetracer_mbpp.jsonl
+rm -f checkpoints/base_ablation_humaneval.jsonl checkpoints/codetracer_ablation_humaneval.jsonl
+rm -f checkpoints/without_process_advantage_humaneval.jsonl checkpoints/without_outcome_advantage_humaneval.jsonl
+rm -f checkpoints/without_process_humaneval.jsonl checkpoints/without_outcome_humaneval.jsonl
 
 export FORCE_TRAIN=1
 bash scripts/baseline.sh
 export FORCE_TRAIN=0
 bash scripts/method.sh
+
+if [ "${RUN_ABLATIONS}" = "1" ]; then
+  bash scripts/ablation.sh
+fi

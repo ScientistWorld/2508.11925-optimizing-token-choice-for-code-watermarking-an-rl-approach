@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -23,6 +23,11 @@
 - Job `319967b0-972` completed the corrected SFT plus straight-through Gumbel top-k RL path and regenerated HumanEval/MBPP artifacts.
 - Restored `core_claim` on the scaled HumanEval setting: base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.50`, `auroc = 61.46`, and `tpr_at_60_fpr = 62.50`.
 - Did not claim `core_claim_plus`: MBPP artifacts were generated and detected above random, but both base and CodeTracer had `pass_at_1 = 0.0`, so MBPP is not yet a useful functionality-preservation test.
+
+### [2026-06-11 10:46] - core_claim_plus
+- Job `5df71067-67b` completed the MBPP prompt-fix retest and validated scores for both HumanEval and MBPP.
+- Advanced to `core_claim_plus`: HumanEval remains non-trivial with base `pass_at_1 = 41.67`, CodeTracer `pass_at_1 = 37.50`, `auroc = 60.59`, and `tpr_at_60_fpr = 62.50`; MBPP now has base and CodeTracer `pass_at_1 = 12.50`, CodeTracer `auroc = 56.68`, and `tpr_at_60_fpr = 62.50`.
+- Added a reward-ablation job path for the next submission; `secondary_claims` is not claimed until ablation artifacts finish and validate.
 
 ## Stop Justification
 - Active reproduction remains in progress; no stop signal has been issued.

@@ -6,7 +6,8 @@
 - Implemented a scaled CodeTracer reproduction: transformer watermark policy, selective green-list logit biasing, z-score detector, SFT proxy initialization, and a small reward optimization loop using execution and watermark rewards.
 - Implemented artifact-based HumanEval evaluation; `eval/` reads JSONL outputs and does not import `method/`.
 - Continuation audit on 2026-06-11 confirmed the implementation is a real scaled CodeTracer pipeline rather than a surrogate. The evaluator was hardened to derive detector labels from evaluator-controlled method names instead of trusting artifact-provided labels.
-- Added MBPP benchmark loading/execution support and wired MBPP generation artifacts into the reusable evaluator. The next submitted job will generate baseline and CodeTracer MBPP artifacts before any higher milestone is claimed.
+- Added MBPP benchmark loading/execution support and wired MBPP generation artifacts into the reusable evaluator.
+- Added a reward-ablation runner for the paper's outcome/process advantage ablation, with artifacts scored under a separate `ablation_rewards` experiment.
 
 ## Results
 
@@ -25,12 +26,13 @@
 - 2026-06-11 continuation audit found that RL replay used a hard green-list mask, which blocked gradients through the token-set selection central to CodeTracer. The method now uses a straight-through Gumbel top-k relaxation during RL replay, and the default run script now performs SFT plus RL instead of skipping RL. A fresh GPU run is pending, so current tracked milestone is conservatively reset to `method_runs`.
 - Job `319967b0-972` completed after the straight-through Gumbel top-k fix. Current HumanEval scores are base `pass_at_1 = 41.67`; CodeTracer `pass_at_1 = 37.50`, `auroc = 61.46`, and `tpr_at_60_fpr = 62.50`. This restores `core_claim` on the scaled HumanEval setting because CodeTracer's actual algorithm produces an above-random artifact-only watermark signal while retaining non-trivial functional correctness.
 - The same job generated MBPP artifacts, but both base and CodeTracer scored `pass_at_1 = 0.0`; MBPP is not counted toward `core_claim_plus`. The failure was traced to sanitized MBPP prompts not exposing the expected function name, so `data/mbpp.py` now adds an entry-point hint derived from the benchmark interface.
+- Job `5df71067-67b` completed the MBPP prompt-fix run. Current reproduced scores are HumanEval base `pass_at_1 = 41.67`; HumanEval CodeTracer `pass_at_1 = 37.50`, `auroc = 60.59`, `tpr_at_60_fpr = 62.50`; MBPP base `pass_at_1 = 12.50`; MBPP CodeTracer `pass_at_1 = 12.50`, `auroc = 56.68`, `tpr_at_60_fpr = 62.50`.
+- `core_claim_plus` is reached: the actual CodeTracer algorithm now demonstrates the watermark/functionality tradeoff on HumanEval and an additional MBPP setting.
 
 ## Remaining
 
-- Reproduce additional benchmark families from the paper, especially MBPP and more HumanEvalPack languages.
-- Re-run MBPP with the entry-point prompt fix and advance to `core_claim_plus` only if baseline and CodeTracer both achieve non-zero functional correctness while detection remains above random.
-- Reproduce the reward-ablation table that isolates the effect of separate functional and watermark rewards.
+- Reproduce additional benchmark families from the paper, especially more HumanEvalPack languages.
+- Run and validate the newly added reward-ablation table that isolates the effect of outcome-level and process-level advantages.
 - Scale the policy and training schedule closer to the paper's 118M-parameter policy and 500-step optimization budget.
 - Continue improving detection strength toward the paper's reported HumanEval AUROC while preserving the current functionality level.
 
@@ -45,6 +47,7 @@
 - Audit issue fixed: RL training now routes gradients through CodeTracer's green-list token choice using a straight-through Gumbel top-k relaxation instead of a non-differentiable hard mask.
 - Audit issue fixed: `scripts/run.sh` no longer skips RL by default and regenerates scored artifacts from the corrected training path.
 - MBPP issue fixed for the next run: prompts now include the required function name extracted from the benchmark entry point. Previous MBPP artifacts are retained as a failed expansion attempt and should not be interpreted as functionality-preserving reproduction.
+- MBPP prompt issue resolved by job `5df71067-67b`: the current MBPP artifacts have non-zero functionality for both baseline and CodeTracer.
 
 ## Deviations from Paper
 

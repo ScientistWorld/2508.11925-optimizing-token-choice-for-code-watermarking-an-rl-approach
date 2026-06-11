@@ -77,6 +77,16 @@ def main():
     ap.add_argument("--clip-eps", type=float, default=0.2)
     ap.add_argument("--gumbel-temperature", type=float, default=1.0)
     ap.add_argument("--no-gumbel", action="store_true", help="Disable Gumbel perturbation in RL replay.")
+    ap.add_argument(
+        "--disable-outcome-advantage",
+        action="store_true",
+        help="Ablation: remove sequence-level GRPO advantage from execution/watermark rewards.",
+    )
+    ap.add_argument(
+        "--disable-process-advantage",
+        action="store_true",
+        help="Ablation: remove token-level process advantage for green-token choices.",
+    )
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
@@ -114,7 +124,10 @@ def main():
             r_watermark = min(1.0, max(0.0, detection["z_score"] / 4.0))
             rollouts.append((completion_ids, r_exec + r_watermark, r_exec, detection["z_score"]))
         rewards = torch.tensor([r[1] for r in rollouts], device=model.device)
-        adv = (rewards - rewards.mean()) / (rewards.std(unbiased=False) + 1e-6)
+        if args.disable_outcome_advantage:
+            adv = torch.zeros_like(rewards)
+        else:
+            adv = (rewards - rewards.mean()) / (rewards.std(unbiased=False) + 1e-6)
         losses = []
         for rollout_idx, (completion_ids, _reward, r_exec, z) in enumerate(rollouts):
             if not completion_ids:
@@ -142,7 +155,11 @@ def main():
                     not args.no_gumbel,
                 )
             ratio = torch.exp(logp - ref_logp)
-            token_adv = adv[rollout_idx] + (process - process.mean()) / (process.std(unbiased=False) + 1e-6)
+            if args.disable_process_advantage:
+                process_adv = torch.zeros_like(process)
+            else:
+                process_adv = (process - process.mean()) / (process.std(unbiased=False) + 1e-6)
+            token_adv = adv[rollout_idx] + process_adv
             clipped = torch.clamp(ratio, 1 - args.clip_eps, 1 + args.clip_eps) * token_adv
             losses.append(-torch.minimum(ratio * token_adv, clipped).mean())
         if not losses:

@@ -50,7 +50,9 @@ def main():
     ap.add_argument("--policy", default="checkpoints/codetracer_policy.pt")
     ap.add_argument("--out", default="checkpoints/codetracer_humaneval.jsonl")
     ap.add_argument("--mode", choices=["base", "codetracer"], default="codetracer")
+    ap.add_argument("--method-name", default=None, help="Score artifact under this method name while using --mode generation.")
     ap.add_argument("--benchmark", choices=["humaneval", "mbpp"], default="humaneval")
+    ap.add_argument("--experiment-name", default=None, help="Override the default experiment name for ablation/control runs.")
     ap.add_argument("--problems", type=int, default=24)
     ap.add_argument("--max-new-tokens", type=int, default=192)
     ap.add_argument("--seed", type=int, default=42)
@@ -71,12 +73,13 @@ def main():
 
     if args.benchmark == "humaneval":
         benchmark = humaneval
-        experiment = "humaneval_core"
+        experiment = args.experiment_name or "humaneval_core"
         default_task_id = lambda row: row["task_id"]
     else:
         benchmark = mbpp
-        experiment = "mbpp_core"
+        experiment = args.experiment_name or "mbpp_core"
         default_task_id = lambda row: f"mbpp/{row['task_id']}"
+    method_name = args.method_name or args.mode
 
     problems = (
         benchmark.load_humaneval(limit=args.problems)
@@ -94,11 +97,12 @@ def main():
         detection = detect_ids(policy, completion_ids, tokenizer.pad_token_id, model.device)
         row = {
             "experiment": experiment,
-            "method": args.mode,
+            "method": method_name,
             "label": 1 if args.mode == "codetracer" else 0,
             "task_id": default_task_id(problem),
             "completion": completion,
             "passed": bool(execution["passed"]),
+            "detector_policy": args.policy,
             **detection,
         }
         print(row | {"completion": row["completion"][:80]}, flush=True)
