@@ -32,19 +32,19 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = ROOT / "scoring" / "scores_test.json"
 CKPT = ROOT / "checkpoints"
-MODEL_DIR = ROOT / "data" / "downloads" / "Qwen2.5-1.5B-Instruct"
+MODEL_DIR = ROOT / "data" / "downloads" / "Qwen2.5-Coder-1.5B-Instruct"
 RAW_DIR = ROOT / "logs" / "test_eval"
 SLICE_SALT = 0x7E57C0DE
 EXPECTED_METHODS = ("codetracer",)
 FLOOR = 0.80  # protected Pass@1 must keep >= 80% of the unprotected Pass@1 on each benchmark
 BATCH_SIZE = 64
 MODEL_SHA256 = {
-    "config.json": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+    "config.json": "88f9a17863c05fb313515d2ff74b1098e0c35579f99068e32beda00618508ae0",
     "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
-    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "tokenizer_config.json": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4",
     "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
     "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
-    "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "model.safetensors": "c1b9b30e907950516ba3c646bdf570d8084c25a6410a0cdca80cf04b11bc13a8",
 }
 METRICS = {
     "humaneval_core": ("pass_at_1", "auroc", "tpr_at_5_fpr"),

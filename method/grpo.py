@@ -12,7 +12,9 @@ Per optimisation step (paper Table 6: batch 8 x grad-accum 4 = 32 completions,
   * loss: clipped-ratio GRPO objective (Eq. 12, beta_KL = 0, one update per
     batch so pi_old = sg(pi)), gradients reach phi through the straight-through
     switch (Eq. 3) and the Gumbel top-k relaxation (Eq. 6); entropy
-    regularisation of the switch (App. B.3) and gradient clipping;
+    regularisation of the switch, L_entropy = -H(sigma(w_phi)) added to the
+    loss (App. B.3, Eq. 13; the paper gives no coefficient, default 1) and
+    gradient clipping;
   * AdamW lr 1e-5, 3% warm-up, cosine decay to 0.1 x lr (Table 6).
 """
 from __future__ import annotations
@@ -42,7 +44,7 @@ def log(msg: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="data/downloads/Qwen2.5-1.5B-Instruct")
+    ap.add_argument("--model", default="data/downloads/Qwen2.5-Coder-1.5B-Instruct")
     ap.add_argument("--init", default="random", help="'random' or a policy.pt (e.g. the SFT policy)")
     ap.add_argument("--green-rule", choices=["topk", "paired"], default="topk", help="for --init random")
     ap.add_argument("--context-size", type=int, default=2)
@@ -56,7 +58,7 @@ def main() -> None:
     ap.add_argument("--warmup-ratio", type=float, default=0.03)
     ap.add_argument("--min-lr-ratio", type=float, default=0.1)
     ap.add_argument("--alpha", type=float, default=2.0, help="red-token penalty of R3 (App. B.4)")
-    ap.add_argument("--entropy-coef", type=float, default=0.01)
+    ap.add_argument("--entropy-coef", type=float, default=1.0, help="weight of Eq. 13 (paper: none, i.e. 1)")
     ap.add_argument("--gumbel-tau", type=float, default=1.0)
     ap.add_argument("--clip-eps", type=float, default=0.2)
     ap.add_argument("--no-outcome", action="store_true", help="ablation: A1 = 0")
@@ -183,10 +185,12 @@ def main() -> None:
             opt.step()
         sched.step()
         on_rate = sum(sum(g["on"][lo:hi]) for g, (lo, hi) in zip(gens, spans)) / max(1, sum(hi - lo for lo, hi in spans))
+        n_var = sum(1 for gi in range(args.prompts_per_step)
+                    if 0 < r1[gi * args.generations:(gi + 1) * args.generations].sum() < args.generations)
         rec = {
             "step": step + 1, "loss": loss_total, "pass": float(r1.mean()), "z": float(sum(zs) / len(zs)),
             "r2": float(r2.mean()), "r3": float(torch.cat(r3).mean()) if sum(len(x) for x in r3) else 0.0,
-            "on_rate": on_rate, "lr": sched.get_last_lr()[0], "t_gen": round(t_gen, 1), "t_step": round(time.time() - t0, 1),
+            "on_rate": on_rate, "pass_group_var": n_var, "lr": sched.get_last_lr()[0], "t_gen": round(t_gen, 1), "t_step": round(time.time() - t0, 1),
         }
         history.append(rec)
         log(json.dumps(rec))

@@ -61,7 +61,7 @@ def entropy_labels(model, tokenizer, seqs: list[tuple[list[int], list[int]]], de
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="data/downloads/Qwen2.5-1.5B-Instruct")
+    ap.add_argument("--model", default="data/downloads/Qwen2.5-Coder-1.5B-Instruct")
     ap.add_argument("--out", required=True)
     ap.add_argument("--data-cache", default="checkpoints/_work/sft_data.pt")
     ap.add_argument("--samples-per-prompt", type=int, default=4)

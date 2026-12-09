@@ -3,4 +3,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Full hardening run: fixed fp32 Gumbel bug (u=1 -> inf noise forced random tokens / NaN on padded ids -> device assert) and eager-attention OOM (memory-bounded deterministic batches). Builds gym base outputs, SFT, GRPO 500 steps (CT-1 random/top-k, CT-2 SFT/paired x2 seeds), baselines/variants/shortcuts through dev + hidden-test evaluators, then solo reference eval."
+notes: "Full hardening run v2: generator switched to Qwen2.5-Coder-1.5B-Instruct (code-instruct 1.5B like the paper's OpenCoder; same tokenizer). GRPO switch collapsed to always-on with entropy coef 0.01 -> restore Eq. 13 as written (coef 1) and sweep paper-unspecified knobs (ent 0.1, alpha 5), CT-1 + CT-2, seed replicate, Table-4 w/o-A2 ablation; baselines/shortcuts through dev+test; reference chosen on dev; solo reference eval."

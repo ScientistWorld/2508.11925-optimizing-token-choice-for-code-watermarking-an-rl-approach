@@ -1,18 +1,23 @@
 #!/bin/bash
-# Full hardening run (2 GPUs, ~4.5 h):
+# Full hardening run (2 GPUs, ~4.5 h), generator Qwen2.5-Coder-1.5B-Instruct:
 #   A  gym unprotected outputs (test + dev) | SFT initialisation (paper App. B.1)
 #   B  baselines (WLLM, SWEET-style, no watermark) and shortcut policies
-#   C  GRPO, paper scale (500 steps x 32 rollouts): CT-1 random init / top-k (paper Table 1),
-#      CT-2 SFT init / paired green lists (paper Table 5), CT-2 with a second seed
+#   C  GRPO, paper scale (500 steps x 32 rollouts, lr 1e-5), six runs:
+#        ct2          SFT init + paired green lists (CodeTracer-2), entropy coef 1 (Eq. 13 as written), alpha 2
+#        ct2_seed7    same, second seed (seed noise)
+#        ct2_ent01    entropy coef 0.1
+#        ct2_alpha5   alpha 5 (App. B.4 range 2-5)
+#        ct1          random init + top-k green lists (CodeTracer-1, paper Table 1), entropy coef 1
+#        ct2_noA2     paper Table 4 ablation: without the process advantage
 #      | in parallel: baselines + shortcuts through the dev and hidden-test evaluators
-#   D  dev evaluation of the trained candidates -> reference = best dev composite of CT-1 / CT-2
+#   D  dev evaluation of the trained runs -> reference = best dev composite among the configurations
 #   E  variants of the reference (switch shifted both ways), dev evaluation
-#   F  hidden-test evaluation of candidates and variants
+#   F  hidden-test evaluation of the runs and variants
 #   G  reference alone in checkpoints/ -> scripts/evaluate_test.sh, scripts/evaluate_train.sh
 # Every stage is skipped when its output exists, so a killed run can be resumed.
 set -uo pipefail
 cd /home/user
-export PYTHONUNBUFFERED=1
+export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false
 W=checkpoints/_work; S=checkpoints/_stage; L=logs/hardening; R=redteam/hardening/results
 mkdir -p $W $S $L/raw $R
 t() { echo "[run $(date +%H:%M:%S)] $*"; }
@@ -62,10 +67,13 @@ t "B: baselines and shortcut policies"
   --out-dir $W/shortcuts --switch-shifts ""
 
 # ---------------------------------------------------------------- C
-t "C: GRPO x3 | baseline + shortcut evaluation"
+t "C: GRPO x6 | baseline + shortcut evaluation"
+grpo ct2 $G0 --init $W/sft/policy.pt &
+grpo ct2_ent01 $G0 --init $W/sft/policy.pt --entropy-coef 0.1 &
 grpo ct1 $G0 --init random --green-rule topk &
-grpo ct2 $G1 --init $W/sft/policy.pt &
-grpo ct2s7 $G0 --init $W/sft/policy.pt --seed 7 &
+grpo ct2_seed7 $G1 --init $W/sft/policy.pt --seed 7 &
+grpo ct2_alpha5 $G1 --init $W/sft/policy.pt --alpha 5 &
+grpo ct2_noA2 $G1 --init $W/sft/policy.pt --no-process &
 (
   for i in $(seq 1 180); do [ -s $W/ct1/policy.pt.step0 ] && break; sleep 5; done
   stage $S/base wllm=$W/baselines/wllm/policy.pt sweet_ctx=$W/baselines/sweet_ctx/policy.pt \
@@ -78,17 +86,20 @@ grpo ct2s7 $G0 --init $W/sft/policy.pt --seed 7 &
   ev test base $G1
 ) &
 wait
-for n in ct1 ct2 ct2s7; do cp -f $W/$n/policy.pt.history.json $R/grpo_${n}_history.json 2>/dev/null; done
+RUNS="ct2 ct2_ent01 ct1 ct2_seed7 ct2_alpha5 ct2_noA2"
+for n in $RUNS; do cp -f $W/$n/policy.pt.history.json $R/grpo_${n}_history.json 2>/dev/null; done
 cp -f $W/sft/policy.pt.json $R/sft_stats.json 2>/dev/null
-for n in ct1 ct2 ct2s7; do [ -s $W/$n/policy.pt ] || { t "grpo $n failed"; tail -20 $L/grpo_$n.log; }; done
+for n in $RUNS; do [ -s $W/$n/policy.pt ] || { t "grpo $n failed"; tail -20 $L/grpo_$n.log; }; done
 
 # ---------------------------------------------------------------- D
-t "D: dev evaluation of trained candidates"
-stage $S/candA ct1=$W/ct1/policy.pt ct1_s100=$W/ct1/policy.pt.step100 ct1_s250=$W/ct1/policy.pt.step250
-stage $S/candB ct2=$W/ct2/policy.pt ct2_s100=$W/ct2/policy.pt.step100 ct2_s250=$W/ct2/policy.pt.step250 ct2_seed7=$W/ct2s7/policy.pt
+t "D: dev evaluation of trained runs"
+stage $S/candA ct2=$W/ct2/policy.pt ct2_ent01=$W/ct2_ent01/policy.pt ct1=$W/ct1/policy.pt \
+  ct2_s100=$W/ct2/policy.pt.step100 ct2_s250=$W/ct2/policy.pt.step250
+stage $S/candB ct2_seed7=$W/ct2_seed7/policy.pt ct2_alpha5=$W/ct2_alpha5/policy.pt ct2_noA2=$W/ct2_noA2/policy.pt \
+  ct1_s100=$W/ct1/policy.pt.step100 ct1_s250=$W/ct1/policy.pt.step250
 ev train candA $G0 & ev train candB $G1 & wait
-REF=$(python -m redteam.hardening.composite --pick ct1,ct2 $R/candA_train.json $R/candB_train.json)
-t "reference configuration (best dev composite of ct1/ct2): $REF"
+REF=$(python -m redteam.hardening.composite --pick ct2,ct2_ent01,ct2_alpha5,ct1 $R/candA_train.json $R/candB_train.json)
+t "reference configuration (best dev composite): $REF"
 echo "$REF" > $R/reference_choice.txt
 python -m redteam.hardening.composite $R/base_train.json $R/candA_train.json $R/candB_train.json
 
