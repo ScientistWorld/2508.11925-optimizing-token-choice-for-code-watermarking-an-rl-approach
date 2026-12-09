@@ -1,0 +1,52 @@
+{
+  "experiments": {
+    "ablation_rewards": {
+      "results": {
+        "codetracer": {
+          "pass_at_1": 100.0,
+          "auroc": 100.0,
+          "tpr_at_10_fpr": 100.0,
+          "tpr_at_60_fpr": 100.0
+        },
+        "without_outcome_advantage": {
+          "pass_at_1": 100.0,
+          "auroc": 100.0,
+          "tpr_at_10_fpr": 100.0,
+          "tpr_at_60_fpr": 100.0
+        },
+        "without_process_advantage": {
+          "pass_at_1": 100.0,
+          "auroc": 100.0,
+          "tpr_at_10_fpr": 100.0,
+          "tpr_at_60_fpr": 100.0
+        }
+      }
+    },
+    "humaneval_core": {
+      "results": {
+        "base": {
+          "pass_at_1": 100.0
+        },
+        "codetracer": {
+          "pass_at_1": 100.0,
+          "auroc": 100.0,
+          "tpr_at_10_fpr": 100.0,
+          "tpr_at_60_fpr": 100.0
+        }
+      }
+    },
+    "mbpp_core": {
+      "results": {
+        "base": {
+          "pass_at_1": 100.0
+        },
+        "codetracer": {
+          "pass_at_1": 100.0,
+          "auroc": 100.0,
+          "tpr_at_10_fpr": 100.0,
+          "tpr_at_60_fpr": 100.0
+        }
+      }
+    }
+  }
+}

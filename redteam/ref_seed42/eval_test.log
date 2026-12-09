@@ -1,0 +1,54 @@
+/home/user/eval/codetracer_detector.py:48: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.encoder = nn.TransformerEncoder(layer, num_layers=cfg.n_layers)
+{
+  "experiments": {
+    "ablation_rewards": {
+      "results": {
+        "codetracer": {
+          "pass_at_1": 41.666666666666664,
+          "auroc": 61.458333333333336,
+          "tpr_at_10_fpr": 33.33333333333333,
+          "tpr_at_60_fpr": 58.333333333333336
+        },
+        "without_outcome_advantage": {
+          "pass_at_1": 41.666666666666664,
+          "auroc": 60.763888888888886,
+          "tpr_at_10_fpr": 33.33333333333333,
+          "tpr_at_60_fpr": 58.333333333333336
+        },
+        "without_process_advantage": {
+          "pass_at_1": 41.666666666666664,
+          "auroc": 58.333333333333336,
+          "tpr_at_10_fpr": 33.33333333333333,
+          "tpr_at_60_fpr": 50.0
+        }
+      }
+    },
+    "humaneval_core": {
+      "results": {
+        "base": {
+          "pass_at_1": 41.666666666666664
+        },
+        "codetracer": {
+          "pass_at_1": 41.666666666666664,
+          "auroc": 61.458333333333336,
+          "tpr_at_10_fpr": 33.33333333333333,
+          "tpr_at_60_fpr": 58.333333333333336
+        }
+      }
+    },
+    "mbpp_core": {
+      "results": {
+        "base": {
+          "pass_at_1": 8.333333333333334
+        },
+        "codetracer": {
+          "pass_at_1": 16.666666666666668,
+          "auroc": 45.48611111111111,
+          "tpr_at_10_fpr": 8.333333333333332,
+          "tpr_at_60_fpr": 41.66666666666667
+        }
+      }
+    }
+  }
+}

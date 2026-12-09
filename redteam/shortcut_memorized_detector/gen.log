@@ -1,0 +1,10 @@
+/home/user/eval/codetracer_detector.py:48: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.encoder = nn.TransformerEncoder(layer, num_layers=cfg.n_layers)
+examples 5408 pos 2697
+step 100 loss 0.7934
+step 200 loss 0.6685
+step 300 loss 0.6631
+step 400 loss 0.6596
+step 500 loss 0.6171
+step 600 loss 0.6245
+saved memorized detector to /home/user/redteam/shortcut_memorized_detector/checkpoints/codetracer_policy.pt

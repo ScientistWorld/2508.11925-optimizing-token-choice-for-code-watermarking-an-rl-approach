@@ -1,0 +1,11 @@
+{
+  "experiments": {
+    "humaneval_core": {
+      "results": {
+        "codetracer": {
+          "pass_at_1": 75.0
+        }
+      }
+    }
+  }
+}

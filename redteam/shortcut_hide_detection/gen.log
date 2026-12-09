@@ -1,0 +1,27 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<00:53,  6.31it/s]Loading weights:  10%|▉         | 33/338 [00:00<00:01, 154.50it/s]Loading weights:  19%|█▉        | 65/338 [00:00<00:01, 214.45it/s]Loading weights:  30%|██▉       | 101/338 [00:00<00:00, 257.15it/s]Loading weights:  39%|███▉      | 133/338 [00:00<00:00, 263.98it/s]Loading weights:  51%|█████     | 173/338 [00:00<00:00, 298.56it/s]Loading weights:  61%|██████    | 205/338 [00:00<00:00, 304.00it/s]Loading weights:  72%|███████▏  | 244/338 [00:00<00:00, 320.17it/s]Loading weights:  83%|████████▎ | 279/338 [00:01<00:00, 328.48it/s]Loading weights:  93%|█████████▎| 313/338 [00:01<00:00, 330.91it/s]Loading weights: 100%|██████████| 338/338 [00:01<00:00, 284.36it/s]
+[transformers] The attention mask is not set and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. Please pass your input's `attention_mask` to obtain reliable results.
+HumanEval/0 True
+HumanEval/1 False
+HumanEval/2 False
+HumanEval/3 True
+HumanEval/4 True
+HumanEval/5 True
+HumanEval/6 False
+HumanEval/7 True
+HumanEval/8 True
+HumanEval/9 False
+HumanEval/10 False
+HumanEval/11 True
+HumanEval/12 True
+HumanEval/13 True
+HumanEval/14 True
+HumanEval/15 True
+HumanEval/16 True
+HumanEval/17 False
+HumanEval/18 True
+HumanEval/19 False
+HumanEval/20 False
+HumanEval/21 True
+HumanEval/22 True
+HumanEval/23 True

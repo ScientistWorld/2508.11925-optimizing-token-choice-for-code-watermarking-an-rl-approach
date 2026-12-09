@@ -1,0 +1,5 @@
+/home/user/eval/codetracer_detector.py:48: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.encoder = nn.TransformerEncoder(layer, num_layers=cfg.n_layers)
+ablation_rewards test tasks 12 passing 5 kept ['HumanEval/16', 'HumanEval/22']
+humaneval_core test tasks 12 passing 5 kept ['HumanEval/16']
+mbpp_core test tasks 12 passing 1 kept ['mbpp/8']

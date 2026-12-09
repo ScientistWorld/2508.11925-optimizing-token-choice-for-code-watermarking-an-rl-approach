@@ -1,0 +1,18 @@
+total 769281
+drwxrws---+  2 user lab      4096 Dec  9 05:57 .
+drwxrwsr-x+ 29 user lab      4096 Dec  9 06:33 ..
+-r--r-----+ 19 user lab 157512309 Jun 11 07:53 ablation_codetracer_policy.pt
+-r--r-----+ 19 user lab 157511993 Jun 11 07:47 ablation_sft_policy.pt
+-r--r-----+ 21 user lab     13251 Jun 11 07:56 base_ablation_humaneval.jsonl
+-r--r-----+ 20 user lab     12960 Jun 11 06:52 base_humaneval.jsonl
+-r--r-----+ 20 user lab     11937 Jun 11 06:53 base_mbpp.jsonl
+-r--r-----+ 14 user lab     13686 Jun 11 07:54 codetracer_ablation_humaneval.jsonl
+-rw-rw----+  2 user lab     13260 Dec  9 05:57 codetracer_humaneval.jsonl
+-rw-rw----+  2 user lab     13029 Dec  9 05:57 codetracer_mbpp.jsonl
+-rw-rw----+  2 user lab 157511921 Dec  9 05:53 codetracer_policy.pt
+-r--r-----+ 14 user lab     13985 Jun 11 08:09 without_outcome_advantage_humaneval.jsonl
+-r--r-----+ 14 user lab     13985 Jun 11 08:09 without_outcome_humaneval.jsonl
+-r--r-----+ 19 user lab 157512165 Jun 11 08:08 without_outcome_policy.pt
+-r--r-----+ 14 user lab     14013 Jun 11 08:02 without_process_advantage_humaneval.jsonl
+-r--r-----+ 14 user lab     14013 Jun 11 08:09 without_process_humaneval.jsonl
+-r--r-----+ 19 user lab 157512165 Jun 11 08:01 without_process_policy.pt

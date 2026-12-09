@@ -1,0 +1,4 @@
+total 9
+drwxrws---+  2 user lab 4096 Dec  9 06:01 .
+drwxrwsr-x+ 29 user lab 4096 Dec  9 06:29 ..
+-rw-rw----+  2 user lab 6976 Dec  9 06:01 codetracer_humaneval.jsonl
