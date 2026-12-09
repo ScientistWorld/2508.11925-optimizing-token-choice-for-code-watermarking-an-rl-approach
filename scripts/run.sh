@@ -1,10 +1,6 @@
 #!/bin/bash
-# Run the visible train and held-out test scoring slices against all saved
-# method artifacts under the checkpoint directory.
-
-set -euo pipefail
-
+# TEMPORARY (red-team iteration): run the bundled red-team job.  Restored to
+# the gym's original run.sh before the iteration ends.
+set -uo pipefail
 cd /home/user
-
-bash scripts/evaluate_train.sh /home/user/checkpoints
-bash scripts/evaluate_test.sh /home/user/checkpoints
+bash redteam/run_all.sh
