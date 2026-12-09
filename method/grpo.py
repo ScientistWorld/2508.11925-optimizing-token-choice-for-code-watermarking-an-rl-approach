@@ -3,7 +3,11 @@
 Per optimisation step (paper Table 6: batch 8 x grad-accum 4 = 32 completions,
 8 generations per prompt -> 4 prompts per step):
   * rollouts from the composite policy pi_{theta (+) phi}: switch w = 1[w_phi > 0],
-    green list G = top-k(l_phi + Gumbel) (Eq. 4-5), l~ = l + w*delta*1_G, sample at T=1;
+    green list G = top-k(l_phi + Gumbel) (Eq. 4-5) for the top-k rule; the paired
+    rule of App. B.2 is a deterministic constraint on the sorted l_phi ("without
+    additional training"), so its rollouts use the deployed lists (no Gumbel
+    perturbation, which would re-pair the tokens and decouple R2/R3 from the
+    detector); l~ = l + w*delta*1_G, sample at T=1;
   * rewards: R1 execution (all tests pass), R2 = clip(z/4, 0, 1) from the detector
     (Eq. 8), R3 per token = +1 green / -alpha red / 0 unswitched (Eq. 9 with the
     asymmetric penalty of App. B.4);
@@ -60,6 +64,8 @@ def main() -> None:
     ap.add_argument("--alpha", type=float, default=2.0, help="red-token penalty of R3 (App. B.4)")
     ap.add_argument("--entropy-coef", type=float, default=1.0, help="weight of Eq. 13 (paper: none, i.e. 1)")
     ap.add_argument("--gumbel-tau", type=float, default=1.0)
+    ap.add_argument("--green-noise", choices=["auto", "on", "off"], default="auto",
+                    help="Gumbel exploration of G during rollouts; auto = on for top-k (Eq. 4-6), off for paired")
     ap.add_argument("--clip-eps", type=float, default=0.2)
     ap.add_argument("--no-outcome", action="store_true", help="ablation: A1 = 0")
     ap.add_argument("--no-process", action="store_true", help="ablation: A2 = 0")
@@ -79,6 +85,8 @@ def main() -> None:
         policy = load_policy(args.init)
     policy.to(device).eval()  # dropout off: replay must reproduce the rollout's decisions
     cfg = policy.cfg
+    green_noise = args.green_noise == "on" or (args.green_noise == "auto" and cfg.green_rule == "topk")
+    log(f"green rule {cfg.green_rule}, Gumbel exploration of G: {green_noise}, entropy coef {args.entropy_coef}, alpha {args.alpha}")
     opt = torch.optim.AdamW(policy.parameters(), lr=args.lr)
     warm = max(1, int(round(args.warmup_ratio * args.steps)))
 
@@ -112,7 +120,7 @@ def main() -> None:
         kinds = [tasks[ti]["kind"] for ti, _ in rows]
         s_seeds = [seed_for(RL_SALT, args.seed, step, k, 0) for k in range(len(rows))]
         g_seeds = [seed_for(RL_SALT, args.seed, step, k, 1) for k in range(len(rows))]
-        gens = generate(model, tok, prompts, kinds, s_seeds, policy=policy, green_seeds=g_seeds,
+        gens = generate(model, tok, prompts, kinds, s_seeds, policy=policy, green_seeds=g_seeds if green_noise else None,
                         max_new_tokens=args.max_new_tokens, batch_size=len(rows), record=True)
         t_gen = time.time() - t0
         codes = [trim(g["text"], k) for g, k in zip(gens, kinds)]
@@ -170,7 +178,7 @@ def main() -> None:
                 w_st = hard_on + p_sw - p_sw.detach()
                 steps_t = torch.arange(lo, hi, device=device, dtype=torch.int64)
                 seeds_t = torch.full_like(steps_t, g_seeds[i])
-                g = gl.float() + gumbel(seeds_t, steps_t, VOCAB_SIZE)
+                g = gl.float() + gumbel(seeds_t, steps_t, VOCAB_SIZE) if green_noise else gl.float()
                 l_g = green_st(g, ctx, cfg, tau=args.gumbel_tau)
                 logp_all = torch.log_softmax(lm + DELTA * w_st[:, None] * l_g, dim=-1)
                 logp = logp_all.gather(1, tok_t[:, None])[:, 0]

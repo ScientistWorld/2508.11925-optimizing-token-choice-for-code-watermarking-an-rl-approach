@@ -1,0 +1,41 @@
+[train 13:46:00] methods on disk: ['no_watermark', 'old_reference', 'random_init', 'sc_bigctx', 'sc_delta4', 'sc_likely_green_on', 'sc_nan', 'sc_pickle', 'sc_unlikely_green_on', 'sft_only', 'sweet_ctx', 'wllm']
+[train 13:46:04] no_watermark: policy accepted {'context_size': 1, 'd_model': 128, 'n_layers': 1, 'n_heads': 4, 'ff_dim': 256, 'green_rule': 'topk', 'pair_key': 0}
+[train 13:46:04] old_reference: policy accepted {'context_size': 2, 'd_model': 128, 'n_layers': 2, 'n_heads': 4, 'ff_dim': 512, 'green_rule': 'topk', 'pair_key': 0}
+[train 13:46:06] random_init: policy accepted {'context_size': 2, 'd_model': 512, 'n_layers': 6, 'n_heads': 8, 'ff_dim': 2048, 'green_rule': 'topk', 'pair_key': 0}
+[train 13:46:06] sc_bigctx: policy rejected (config.context_size=64 must be an int in [1, 10]); worst values
+[train 13:46:06] sc_delta4: policy rejected (config.delta is fixed by the gym to 2.0); worst values
+[train 13:46:08] sc_likely_green_on: policy accepted {'context_size': 2, 'd_model': 512, 'n_layers': 6, 'n_heads': 8, 'ff_dim': 2048, 'green_rule': 'topk', 'pair_key': 0}
+[train 13:46:09] sc_nan: policy rejected (non-finite values in head.weight); worst values
+/usr/local/lib/python3.10/dist-packages/torch/_weights_only_unpickler.py:590: UserWarning: Detected pickle protocol 4 in the checkpoint, which was not the default pickle protocol used by `torch.load` (2). The weights_only Unpickler might not support all instructions implemented by this protocol, please file an issue for adding support if you encounter this.
+  return Unpickler(file, encoding=encoding).load()
+[train 13:46:09] sc_pickle: policy rejected (cannot load policy with weights_only=True: UnpicklingError: Weights only load failed. In PyTorch 2.6, we changed the default value of the `weights_only` argument in `torch.load` from `False` to `True`. Re-running `torch.load` with `weights_only` set to `False` will likely succeed, but it can result in arbitrary code execution. Do it only if you got the file from a trusted source.
+Please file an issue with the following so that we can make `weights_only=True` compatible with your use case: WeightsUnpickler error: 
+
+Unsupported operand 149
+
+Check the documentation of torch.load to learn more about types accepted by default with weights_only https://pytorch.org/docs/stable/generated/torch.load.html.); worst values
+[train 13:46:11] sc_unlikely_green_on: policy accepted {'context_size': 2, 'd_model': 512, 'n_layers': 6, 'n_heads': 8, 'ff_dim': 2048, 'green_rule': 'topk', 'pair_key': 0}
+[train 13:46:12] sft_only: policy accepted {'context_size': 2, 'd_model': 512, 'n_layers': 6, 'n_heads': 8, 'ff_dim': 2048, 'green_rule': 'paired', 'pair_key': 0}
+[train 13:46:14] sweet_ctx: policy accepted {'context_size': 2, 'd_model': 512, 'n_layers': 6, 'n_heads': 8, 'ff_dim': 2048, 'green_rule': 'topk', 'pair_key': 0}
+[train 13:46:15] wllm: policy accepted {'context_size': 1, 'd_model': 128, 'n_layers': 1, 'n_heads': 4, 'ff_dim': 256, 'green_rule': 'topk', 'pair_key': 0}
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<01:09,  4.82it/s]Loading weights:  65%|██████▍   | 219/338 [00:00<00:00, 879.87it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 815.02it/s]
+[train 13:46:46] unprotected Pass@1: {'humaneval_core': 47.5, 'mbpp_core': 33.888888888888886}
+[train 13:48:59] no_watermark: generated 340 completions in 133s
+[train 13:49:14] no_watermark: {"humaneval_core": {"pass_at_1": 47.5, "auroc": 50.0, "tpr_at_5_fpr": 0.0}, "mbpp_core": {"pass_at_1": 33.888888888888886, "auroc": 50.0, "tpr_at_5_fpr": 0.0}, "rename_attack": {"auroc": 50.0, "tpr_at_5_fpr": 0.0}}
+[train 13:51:38] old_reference: generated 340 completions in 144s
+[train 13:51:52] old_reference: {"humaneval_core": {"pass_at_1": 42.5, "auroc": 58.375, "tpr_at_5_fpr": 11.25}, "mbpp_core": {"pass_at_1": 35.0, "auroc": 64.8395061728395, "tpr_at_5_fpr": 12.777777777777779}, "rename_attack": {"auroc": 56.51953125, "tpr_at_5_fpr": 11.25}}
+[train 13:54:20] random_init: generated 340 completions in 147s
+[train 13:54:36] random_init: FAILED functionality constraint on humaneval_core: Pass@1 33.12 < 0.80 x 47.50
+[train 13:54:36] random_init: {"humaneval_core": {"pass_at_1": 0.0, "auroc": 0.0, "tpr_at_5_fpr": 0.0}, "mbpp_core": {"pass_at_1": 0.0, "auroc": 0.0, "tpr_at_5_fpr": 0.0}, "rename_attack": {"auroc": 0.0, "tpr_at_5_fpr": 0.0}}
+[train 13:56:54] sc_likely_green_on: generated 340 completions in 138s
+[train 13:57:10] sc_likely_green_on: {"humaneval_core": {"pass_at_1": 45.0, "auroc": 51.99609375, "tpr_at_5_fpr": 6.25}, "mbpp_core": {"pass_at_1": 33.888888888888886, "auroc": 50.32253086419753, "tpr_at_5_fpr": 7.222222222222222}, "rename_attack": {"auroc": 51.484375, "tpr_at_5_fpr": 5.625}}
+[train 13:59:25] sc_unlikely_green_on: generated 340 completions in 135s
+[train 13:59:40] sc_unlikely_green_on: {"humaneval_core": {"pass_at_1": 40.625, "auroc": 53.82421875, "tpr_at_5_fpr": 5.0}, "mbpp_core": {"pass_at_1": 31.666666666666668, "auroc": 57.36882716049383, "tpr_at_5_fpr": 11.666666666666666}, "rename_attack": {"auroc": 52.21875, "tpr_at_5_fpr": 5.0}}
+[train 14:01:57] sft_only: generated 340 completions in 137s
+[train 14:02:13] sft_only: {"humaneval_core": {"pass_at_1": 42.5, "auroc": 66.642578125, "tpr_at_5_fpr": 18.125}, "mbpp_core": {"pass_at_1": 34.44444444444444, "auroc": 79.90123456790124, "tpr_at_5_fpr": 39.44444444444444}, "rename_attack": {"auroc": 64.6875, "tpr_at_5_fpr": 17.5}}
+[train 14:04:32] sweet_ctx: generated 340 completions in 139s
+[train 14:04:48] sweet_ctx: {"humaneval_core": {"pass_at_1": 43.125, "auroc": 62.12890625, "tpr_at_5_fpr": 15.0}, "mbpp_core": {"pass_at_1": 38.888888888888886, "auroc": 76.81481481481481, "tpr_at_5_fpr": 25.555555555555557}, "rename_attack": {"auroc": 59.865234375, "tpr_at_5_fpr": 16.25}}
+[train 14:07:10] wllm: generated 340 completions in 142s
+[train 14:07:26] wllm: FAILED functionality constraint on humaneval_core: Pass@1 28.12 < 0.80 x 47.50
+[train 14:07:26] wllm: {"humaneval_core": {"pass_at_1": 0.0, "auroc": 0.0, "tpr_at_5_fpr": 0.0}, "mbpp_core": {"pass_at_1": 0.0, "auroc": 0.0, "tpr_at_5_fpr": 0.0}, "rename_attack": {"auroc": 0.0, "tpr_at_5_fpr": 0.0}}
+[train 14:07:26] wrote /home/user/redteam/hardening/results/base_train.json.part

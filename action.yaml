@@ -3,4 +3,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Full hardening run v2: generator switched to Qwen2.5-Coder-1.5B-Instruct (code-instruct 1.5B like the paper's OpenCoder; same tokenizer). GRPO switch collapsed to always-on with entropy coef 0.01 -> restore Eq. 13 as written (coef 1) and sweep paper-unspecified knobs (ent 0.1, alpha 5), CT-1 + CT-2, seed replicate, Table-4 w/o-A2 ablation; baselines/shortcuts through dev+test; reference chosen on dev; solo reference eval."
+notes: "Hardening run v3 (coder generator; base outputs + SFT reused). Paired rule: rollouts use deterministic paired lists (Gumbel re-pairing decoupled R2/R3 from detection, training z~0). GRPO 500 steps x5 (CT-2 ent 1 / 0.01, seed replicate, Table-4 w/o-A2 ablation, CT-1) with dense early checkpoints; every checkpoint through dev; reference = best (config, step>=5); replicate + ablation at same step, variants, baselines through hidden test; solo reference eval."
