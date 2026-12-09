@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Red-team audit job (restructured for the 4-core node): phase 1 generates all variant/shortcut artifact sets (3 GPU lanes + 1 CPU lane, 1 thread each); phase 2 installs each into checkpoints/ and runs the gym's unmodified scripts/evaluate_test.sh sequentially."
