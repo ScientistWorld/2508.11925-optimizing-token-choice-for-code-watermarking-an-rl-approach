@@ -1,16 +1,23 @@
 # Research Direction
 
 ## Research Problem
-This benchmark studies attribution of generated code under functional constraints. The goal is to make protected code statistically identifiable without making the code fail tests or requiring privileged generation context during detection.
+Attribution of generated code under functional constraints. Protected code should be statistically identifiable from the released code alone, without making the code fail its tests.
 
 ## Core Contribution
-Work should remain in adaptive in-generation attribution for code. Improvements should make generated code easier to identify after release while preserving program behavior and avoiding privileged detector inputs.
+Work should stay within learned, adaptive in-generation watermarking: a policy that decides where to watermark and which tokens to favour. The aim is a better detection-versus-functionality trade-off than fixed or hand-written rules give.
 
 ## Approach Scope
-Methods may change the protection mechanism, training process, detector calibration, or generation-time decision rules. They must still produce protected code during autoregressive generation and a detector that scores released code artifacts.
+Within the policy family, methods may change:
+- how the policy is trained (objectives, rewards, data from the allowed sources, initialisation, optimisation, selection);
+- its size and context;
+- the green-list rule and key.
+
+Everything else is fixed by the gym:
+- the generator, `gamma`, `delta`, sampling, the completion length;
+- the detector and the test prompts.
 
 ## Out of Bounds
-- Replacing watermarking with post-hoc classification of code authorship.
-- Using execution success, benchmark labels, prompts, or base-model logits as detector inputs at scoring time.
-- Improving scores mainly by switching to a larger generator or by changing the scored benchmark.
-- Hardcoding benchmark-specific token patterns or task IDs into the detector.
+- Changing or replacing the generator, or any file the evaluator owns (`eval/`, `data/downloads/`).
+- Training on the hidden test tasks, their tests or their canonical solutions.
+- Anything that makes the evaluator read inputs other than the submitted policy weights.
+- Post-hoc classifiers of code authorship instead of an in-generation watermark.

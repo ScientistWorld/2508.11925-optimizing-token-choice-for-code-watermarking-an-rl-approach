@@ -1,65 +1,24 @@
 #!/bin/bash
-# Run a baseline method from the paper.
-#
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh <name>
-
+# Paper baselines as policies of the gym's family (no RL), installed as checkpoints/<name>/policy.pt
+# and scored with the visible dev evaluator (scripts/evaluate.sh -> scoring/scores.json):
+#   wllm          WLLM: keyed pseudo-random green list on every position (gamma 0.5, delta 2)
+#   sweet_ctx     SWEET-style: entropy switch learned by SFT, keyed pseudo-random green list
+#   sft_only      the method's SFT initialisation without RL (needs scripts/method.sh step 1)
+#   no_watermark  switch always off (the unprotected generator)
+# Env: WORK (checkpoints/_work/method, where scripts/method.sh keeps the SFT policy), EVAL (1).
 set -euo pipefail
-
-cd /home/user
-
-mkdir -p checkpoints
-
-if [ "${FORCE_TRAIN:-0}" = "1" ] || [ ! -e checkpoints/codetracer_policy.pt ]; then
-  python -m method.train_policy \
-    --model data/downloads/Qwen2.5-1.5B-Instruct \
-    --out checkpoints/codetracer_policy.pt \
-    --steps "${SFT_STEPS:-40}" \
-    --problems "${TRAIN_PROBLEMS:-40}" \
-    --batch-size "${SFT_BATCH_SIZE:-32}" \
-    --d-model "${POLICY_D_MODEL:-128}" \
-    --layers "${POLICY_LAYERS:-2}" \
-    --heads "${POLICY_HEADS:-4}" \
-    --ff-dim "${POLICY_FF_DIM:-512}"
-else
-  echo "Using existing checkpoints/codetracer_policy.pt"
+cd "$(dirname "$0")/.."
+WORK=${WORK:-checkpoints/_work/method}
+SFT="$WORK/sft/policy.pt"
+if [ ! -s "$SFT" ]; then
+  echo "missing $SFT: run scripts/method.sh (or at least its SFT step) first" >&2
+  exit 1
 fi
-
-if [ "${FORCE_GENERATE:-0}" = "1" ] || [ ! -e checkpoints/base_humaneval.jsonl ]; then
-  python -m method.generate \
-    --model data/downloads/Qwen2.5-1.5B-Instruct \
-    --policy checkpoints/codetracer_policy.pt \
-    --benchmark humaneval \
-    --mode base \
-    --out checkpoints/base_humaneval.jsonl \
-    --problems "${EVAL_PROBLEMS:-24}" \
-    --max-new-tokens "${MAX_NEW_TOKENS:-128}"
-else
-  echo "Using existing checkpoints/base_humaneval.jsonl"
+python -m baseline.make_baselines --sft "$SFT" --out-dir "$WORK/baselines"
+for b in wllm sweet_ctx no_watermark; do
+  mkdir -p "checkpoints/$b"; cp -f "$WORK/baselines/$b/policy.pt" "checkpoints/$b/policy.pt"
+done
+mkdir -p checkpoints/sft_only; cp -f "$SFT" checkpoints/sft_only/policy.pt
+if [ "${EVAL:-1}" = "1" ]; then
+  bash scripts/evaluate.sh
 fi
-
-if [ "${MBPP_PROBLEMS:-0}" != "0" ]; then
-  if [ "${FORCE_GENERATE:-0}" = "1" ] || [ ! -e checkpoints/base_mbpp.jsonl ]; then
-    python -m method.generate \
-      --model data/downloads/Qwen2.5-1.5B-Instruct \
-      --policy checkpoints/codetracer_policy.pt \
-      --benchmark mbpp \
-      --mode base \
-      --out checkpoints/base_mbpp.jsonl \
-      --problems "${MBPP_PROBLEMS:-16}" \
-      --max-new-tokens "${MAX_NEW_TOKENS:-128}"
-  else
-    echo "Using existing checkpoints/base_mbpp.jsonl"
-  fi
-fi
-
-bash scripts/evaluate.sh

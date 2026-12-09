@@ -1,10 +1,29 @@
 # Experiment Overview
 
+Every experiment is computed by the gym from code that the gym generates itself with the submitted watermark policy. Each protected completion is compared with an unprotected completion of the same prompt, made with the same sampling noise.
+
 ## humaneval_core
-Tests the main tradeoff on Python programming tasks: protected code should be distinguishable from unprotected generated code while still passing benchmark tests. This experiment is the minimal reusable benchmark for the central claim because it measures both attribution and functional correctness on the same generated artifacts.
+**Question.** On Python function-completion tasks, can protected code be told apart from unprotected code using the code alone, while still passing the tasks' tests?
+
+**Metrics.**
+- Pass@1 is the functionality side.
+- AUROC and TPR at 5% FPR are the attribution side.
+
+**Data.** 100 held-out HumanEval tasks with 5 samples each, so per-task difficulty is averaged over several draws.
 
 ## mbpp_core
-Tests the same tradeoff on a second Python programming benchmark. This experiment is useful only when the generated baseline has non-zero functional correctness; otherwise it still measures detector separation but does not demonstrate preservation of useful code on MBPP.
+**Question.** The same trade-off on a second benchmark, where the model writes the whole function from a short description and one example test.
 
-## ablation_rewards
-Tests whether attribution and functional correctness remain robust under predefined protected-output control variants on the same task slice. This experiment is a secondary control: it checks that the measured attribution signal is tied to the intended protected-output condition rather than only to the base generator or benchmark slice.
+**Data.** 500 MBPP test tasks, one sample each. Many of these programs are short, so this checks that the protection still works when there are few tokens to carry it.
+
+## rename_attack
+**Question.** Does the attribution signal survive a cheap edit that preserves semantics?
+
+**Setup.** Every local variable in the HumanEval completions, protected and unprotected, is renamed consistently before detection.
+
+**Why it matters.** A signal that lives only in identifier choices disappears here.
+
+## Functionality constraint (all experiments)
+- Pooled over all HumanEval and MBPP completions, the protected code must keep at least 80% of the unprotected Pass@1.
+- A method that breaks more code than that scores zero everywhere, however detectable its output is.
+- This is what makes the problem a trade-off rather than a race to bias every token.

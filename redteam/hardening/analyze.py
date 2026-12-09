@@ -99,7 +99,8 @@ def main() -> None:
     for m, rs in rows.items():
         sb = [score(rs, base, b, floor=False) for b in boots]
         results[m]["floor_fail_rate"] = sum(not x["floor_ok"] for x in sb) / len(sb)
-        results[m]["composite_nofloor"] = score(rs, base, full, floor=False)["composite"]
+        nf = score(rs, base, full, floor=False)
+        results[m]["composite_nofloor"], results[m]["metrics_nofloor"] = nf["composite"], nf["metrics"]
         if m == a.ref:
             results[m]["diff_vs_ref"], results[m]["paired_sd"], results[m]["p_better"] = 0.0, 0.0, 0.5
             continue

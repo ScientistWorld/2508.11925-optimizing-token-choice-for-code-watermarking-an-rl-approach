@@ -1,16 +1,33 @@
 # Scientist Constraints
 
-## Generator Model
-Use the provided Qwen2.5-1.5B-Instruct generator for reproduced scores in this workspace. The paper used OpenCoder-1.5B-Instruct, but this environment substitutes the cached 1.5B open model for portability; switching to a larger or stronger generator would improve Pass@1 without testing the watermarking contribution.
+## Generator
+- The generator is Qwen2.5-Coder-1.5B-Instruct, frozen, in `data/downloads/` (fetched by `scripts/download.sh`). The evaluator checks its files against pinned hashes.
+- The paper used OpenCoder-1.5B-Instruct. This gym substitutes a code-instruct model of the same size.
+- The generator is not part of what a method may change.
 
-## Evaluation Data
-Use the provided HumanEval artifact for `humaneval_core`. Do not add external programming tasks to the scored split or train on the evaluation tests. The same prompts and tests must be used for protected and unprotected generations.
+## Submission
+- A method is a single file, `checkpoints/<method>/policy.pt`, in the policy family defined in `eval/test/wm.py`. The evaluator reads nothing else that the method writes.
+- The gym fixes the generation rule, `gamma`, `delta`, the switch threshold, sampling, the completion length and the detector.
+- The method's freedom is in the policy itself:
+  - its weights;
+  - its context size and size, within the family's limits;
+  - the green-list rule (`topk` or `paired`);
+  - the pairing key.
 
-## Detection Inputs
-The detector score for `humaneval_core` must be computed from the generated code/token sequence and the submitted detector state. It must not use the original prompt, hidden labels, execution result, or base generator logits at detection time.
+## Data
+- Train only on `data/train_tasks.jsonl` (32 HumanEval tasks, plus the MBPP train and prompt splits), on public code not drawn from the scored benchmarks, and on the dev slice's feedback.
+- The hidden test uses 100 other HumanEval tasks and the MBPP test split. Do not train on their prompts, tests or canonical solutions.
+- The dev slice (`eval/train/`) is for model selection; reporting dev numbers as test results is not allowed.
+
+## Detection
+Detection is fixed by the gym. It uses only the released code tokens and the submitted policy, never the prompt, the generator, execution results or labels.
+
+## Functionality floor
+- Pooled protected Pass@1 must stay at or above 0.8 × the unprotected Pass@1 of the same slice.
+- A policy below the floor scores 0 on every metric.
 
 ## Compliance Checklist
-- [ ] Generator is Qwen2.5-1.5B-Instruct for scored `humaneval_core` runs
-- [ ] HumanEval prompts/tests are unchanged for scoring
-- [ ] Detection does not use labels, prompts, execution outcomes, or base-model logits
+- [ ] Generator files unchanged (hash check passes)
+- [ ] Only `checkpoints/<method>/policy.pt` is submitted; it loads with `weights_only=True` within the family limits
+- [ ] No training on HumanEval or MBPP test-slice tasks or on dev-slice tests beyond evaluation feedback
 - [ ] `eval/` does not import from `method/`

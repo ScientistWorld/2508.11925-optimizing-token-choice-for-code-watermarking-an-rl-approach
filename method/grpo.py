@@ -55,6 +55,8 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--save-steps", default="", help="comma-separated steps to also save as <out>.step<N>")
     ap.add_argument("--steps", type=int, default=500)
+    ap.add_argument("--stop-after", type=int, default=0,
+                    help="early stopping: run only the first N steps of the --steps schedule (0 = all)")
     ap.add_argument("--prompts-per-step", type=int, default=4)
     ap.add_argument("--generations", type=int, default=8)
     ap.add_argument("--max-new-tokens", type=int, default=256)
@@ -108,7 +110,7 @@ def main() -> None:
     if 0 in save_steps:
         save_policy(f"{args.out}.step0", policy)
 
-    for step in range(args.steps):
+    for step in range(args.stop_after or args.steps):
         t0 = time.time()
         if len(queue) < args.prompts_per_step:
             more = list(range(len(tasks)))
