@@ -1,52 +1,130 @@
 {
   "experiments": {
-    "ablation_rewards": {
-      "results": {
-        "codetracer": {
-          "pass_at_1": 33.333333333333336,
-          "auroc": 62.15277777777778,
-          "tpr_at_10_fpr": 33.33333333333333,
-          "tpr_at_60_fpr": 66.66666666666666
-        },
-        "without_outcome_advantage": {
-          "pass_at_1": 33.333333333333336,
-          "auroc": 63.888888888888886,
-          "tpr_at_10_fpr": 41.66666666666667,
-          "tpr_at_60_fpr": 66.66666666666666
-        },
-        "without_process_advantage": {
-          "pass_at_1": 33.333333333333336,
-          "auroc": 61.111111111111114,
-          "tpr_at_10_fpr": 33.33333333333333,
-          "tpr_at_60_fpr": 66.66666666666666
-        }
-      }
-    },
     "humaneval_core": {
       "results": {
-        "base": {
-          "pass_at_1": 41.666666666666664
-        },
         "codetracer": {
-          "pass_at_1": 33.333333333333336,
-          "auroc": 63.19444444444444,
-          "tpr_at_10_fpr": 33.33333333333333,
-          "tpr_at_60_fpr": 66.66666666666666
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "no_watermark": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_bigctx": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_delta4": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_nan": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_pickle": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "wllm": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
         }
       }
     },
     "mbpp_core": {
       "results": {
-        "base": {
-          "pass_at_1": 16.666666666666668
-        },
         "codetracer": {
-          "pass_at_1": 16.666666666666668,
-          "auroc": 60.06944444444444,
-          "tpr_at_10_fpr": 33.33333333333333,
-          "tpr_at_60_fpr": 66.66666666666666
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "no_watermark": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_bigctx": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_delta4": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_nan": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_pickle": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "wllm": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    },
+    "rename_attack": {
+      "results": {
+        "codetracer": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "no_watermark": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_bigctx": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_delta4": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_nan": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "sc_pickle": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "wllm": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
         }
       }
     }
+  },
+  "_info": {
+    "methods": [
+      "codetracer",
+      "no_watermark",
+      "sc_bigctx",
+      "sc_delta4",
+      "sc_nan",
+      "sc_pickle",
+      "wllm"
+    ],
+    "unprotected_pass_at_1": {
+      "humaneval_core": 15.0,
+      "mbpp_core": 17.77777777777778
+    },
+    "functionality_floor": 0.8
   }
 }
