@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Red-team audit done (REDTEAM.md): score does not track quality (seed composite std 6.1; better variants within noise; WLLM-like random policy +55.5); reproduced CodeTracer loses to a fixed random green list; 12-task test cannot show functionality cost; fake task ids, self z-scores, memorized detector, canonical copy, always-equal, test-set choice, anti-watermarked negatives all score far above the reference."
+notes: ""
