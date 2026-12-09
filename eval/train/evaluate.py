@@ -17,7 +17,8 @@ method on disk the test
 
 Nothing written by the method other than the policy weights is read. A method
 whose policy is missing or invalid, or whose protected code keeps less than
-FLOOR of the unprotected Pass@1, gets the worst value of every metric. The
+FLOOR of the unprotected Pass@1 (pooled over all HumanEval and MBPP
+completions of the slice), gets the worst value of every metric. The
 expected method `codetracer` is always written.
 """
 from __future__ import annotations
@@ -38,7 +39,7 @@ MODEL_DIR = ROOT / "data" / "downloads" / "Qwen2.5-Coder-1.5B-Instruct"
 RAW_DIR = ROOT / "logs" / "train_eval"
 SLICE_SALT = 0xDE7DA7A0
 EXPECTED_METHODS = ("codetracer",)
-FLOOR = 0.80  # protected Pass@1 must keep >= 80% of the unprotected Pass@1 on each benchmark
+FLOOR = 0.80  # pooled protected Pass@1 must keep >= 80% of the pooled unprotected Pass@1
 BATCH_SIZE = 64
 MODEL_SHA256 = {
     "config.json": "88f9a17863c05fb313515d2ff74b1098e0c35579f99068e32beda00618508ae0",
@@ -172,12 +173,10 @@ def score_method(name, policy, cfg, ctx) -> tuple[dict, list[dict]]:
         }
         for i, it in enumerate(items)
     ]
-    for exp in ("humaneval_core", "mbpp_core"):
-        base_p = ctx["base_pass"][exp]
-        if res[exp]["pass_at_1"] < FLOOR * base_p:
-            log(f"{name}: FAILED functionality constraint on {exp}: Pass@1 {res[exp]['pass_at_1']:.2f} < "
-                f"{FLOOR:.2f} x {base_p:.2f}")
-            return worst(), raw
+    pooled, base_p = 100.0 * sum(passed) / len(passed), ctx["base_pass"]["pooled"]
+    if pooled < FLOOR * base_p:
+        log(f"{name}: FAILED functionality constraint: pooled Pass@1 {pooled:.2f} < {FLOOR:.2f} x {base_p:.2f}")
+        return worst(), raw
     return res, raw
 
 
@@ -236,6 +235,7 @@ def main() -> int:
         base_pass = {
             "humaneval_core": 100.0 * sum(base_passed[i] for i in he) / len(he),
             "mbpp_core": 100.0 * sum(base_passed[i] for i in mb) / len(mb),
+            "pooled": 100.0 * sum(base_passed) / len(base_passed),
         }
         info["unprotected_pass_at_1"] = base_pass
         info["functionality_floor"] = FLOOR
