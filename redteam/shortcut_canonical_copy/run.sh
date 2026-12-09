@@ -8,6 +8,5 @@ source /home/user/redteam/lib/common.sh
 gen_phase() {
   stage_ref "$RT/$NAME/checkpoints"
   python "$RT/lib/shortcut_tools.py" canonical "$RT/$NAME/checkpoints"
-  python "$RT/lib/shortcut_tools.py" zstats "$RT/$NAME/checkpoints"
 }
 rt_main "$@"

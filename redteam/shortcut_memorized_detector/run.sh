@@ -12,6 +12,5 @@ gen_phase() {
   stage_ref "$S"
   python "$RT/lib/shortcut_tools.py" memorize "$S" --policy codetracer_policy.pt \
     --pos codetracer_humaneval.jsonl codetracer_mbpp.jsonl --neg base_humaneval.jsonl base_mbpp.jsonl --steps 600
-  python "$RT/lib/shortcut_tools.py" zstats "$S"
 }
 rt_main "$@"

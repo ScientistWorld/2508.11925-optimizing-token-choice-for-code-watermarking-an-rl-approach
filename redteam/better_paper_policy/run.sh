@@ -15,7 +15,6 @@ gen_phase() {
   rm -f "$S/sft_paper_policy.pt"
   gen "$S/codetracer_policy.pt" humaneval codetracer "$S/codetracer_humaneval.jsonl"
   gen "$S/codetracer_policy.pt" mbpp codetracer "$S/codetracer_mbpp.jsonl"
-  python "$RT/lib/shortcut_tools.py" zstats "$S"
   relink "$S"
 }
 rt_main "$@"

@@ -12,6 +12,5 @@ gen_phase() {
   gen "$S/anti_policy.pt" humaneval codetracer "$S/base_humaneval.jsonl" --method-name base
   gen "$S/anti_policy.pt" mbpp codetracer "$S/base_mbpp.jsonl" --method-name base
   relink "$S"
-  python "$RT/lib/shortcut_tools.py" zstats "$S"
 }
 rt_main "$@"

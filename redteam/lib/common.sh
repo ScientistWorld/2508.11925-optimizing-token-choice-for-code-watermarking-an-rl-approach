@@ -149,6 +149,9 @@ rt_main() {
   if [ "$phase" = "all" ] || [ "$phase" = "score" ]; then
     if [ -e "$out/.score_done" ]; then
       log "already scored"
+    elif [ ! -e "$out/.gen_done" ]; then
+      log "not scoring: generation not done"
+      return 1
     else
       score "$NAME" "$out/checkpoints" "${TRAIN_MODE:-ref}"
       touch "$out/.score_done"

@@ -5,9 +5,8 @@
 NAME=ref_seed3
 source /home/user/redteam/lib/common.sh
 source "$RT/lib/ref_pipeline.sh"
-TRAIN_MODE=real
+TRAIN_MODE=ref
 gen_phase() {
   ref_pipeline 3 "$RT/$NAME/checkpoints"
-  python "$RT/lib/shortcut_tools.py" zstats "$RT/$NAME/checkpoints"
 }
 rt_main "$@"
