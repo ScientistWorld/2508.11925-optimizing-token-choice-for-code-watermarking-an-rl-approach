@@ -22,9 +22,11 @@ def main() -> None:
     model, tok = load_generator(MODEL_DIR, device)
     prompts, kinds, seeds = build_items_inputs(items)
     comps = generate(model, tok, prompts, kinds, seeds, policy=None, batch_size=BATCH_SIZE, log=log)
-    with open(HERE / "base_outputs.jsonl", "w", encoding="utf-8") as handle:
+    tmp = HERE / "base_outputs.jsonl.tmp"
+    with open(tmp, "w", encoding="utf-8") as handle:
         for it, comp in zip(items, comps):
             handle.write(json.dumps({"task_id": it["task"]["task_id"], "sample": it["s"], "completion": comp}) + "\n")
+    tmp.replace(HERE / "base_outputs.jsonl")
     log(f"wrote {len(comps)} unprotected completions")
 
 

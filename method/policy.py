@@ -27,6 +27,7 @@ VOCAB_SIZE = 151665
 EOS_IDS = (151643, 151645)
 M32 = 0xFFFFFFFF
 PAIR_SALT = 0x5EED1234
+PREFILL_BUDGET = 64 * 384 * 384  # rows x padded_prompt_len^2 per generation batch
 
 
 @dataclass
@@ -114,8 +115,8 @@ def gumbel(seeds: torch.Tensor, steps: torch.Tensor, width: int) -> torch.Tensor
     h = combine(seeds, steps)
     ids = torch.arange(width, device=seeds.device, dtype=torch.int64)
     hv = combine(h[:, None].expand(-1, width), ids[None, :].expand(seeds.shape[0], -1))
-    u = ((hv >> 8).to(torch.float32) + 0.5) / 16777216.0
-    return -torch.log(-torch.log(u))
+    u = ((hv >> 8).to(torch.float64) + 0.5) / 16777216.0  # float32 would round the top value to u = 1
+    return (-torch.log(-torch.log(u))).to(torch.float32)
 
 
 def context_hash(ctx: torch.Tensor, key: int) -> torch.Tensor:
@@ -284,9 +285,15 @@ def generate(model, tokenizer, prompts: list[str], kinds: list[str], sample_seed
     enc = [tokenizer.encode(p, add_special_tokens=False) for p in prompts]
     order = sorted(range(len(prompts)), key=lambda i: (len(enc[i]), i))
     results: list[dict] = [None] * len(prompts)  # type: ignore[list-item]
-    width = model.lm_head.out_features
-    for b0 in range(0, len(order), batch_size):
-        rows = order[b0:b0 + batch_size]
+    batches, cur = [], []
+    for i in order:  # bound rows x padded_len^2 so eager-attention prefill memory stays small
+        if cur and (len(cur) + 1 > batch_size or (len(cur) + 1) * len(enc[i]) ** 2 > PREFILL_BUDGET):
+            batches.append(cur)
+            cur = []
+        cur.append(i)
+    if cur:
+        batches.append(cur)
+    for rows in batches:
         bsz = len(rows)
         max_len = max(len(enc[i]) for i in rows)
         ids = torch.full((bsz, max_len), pad_id, dtype=torch.long)
@@ -317,8 +324,7 @@ def generate(model, tokenizer, prompts: list[str], kinds: list[str], sample_seed
                 scores = gl.float() if g_seeds is None else gl.float() + gumbel(g_seeds, step_t, VOCAB_SIZE)
                 mask = green_mask(scores, ctx, policy.cfg)
                 logits[:, :VOCAB_SIZE] += DELTA * (mask & on[:, None]).float()
-            logits[:, VOCAB_SIZE:] = -float("inf")
-            nxt = (logits / TEMPERATURE + gumbel(s_seeds, step_t, width)).argmax(-1)
+            nxt = (logits[:, :VOCAB_SIZE] / TEMPERATURE + gumbel(s_seeds, step_t, VOCAB_SIZE)).argmax(-1)
             done_t = torch.tensor(done, dtype=torch.bool, device=device)
             nxt = torch.where(done_t, torch.full_like(nxt, pad_id), nxt)
             nxt_l = nxt.tolist()
@@ -367,7 +373,7 @@ def load_generator(model_dir, device, dtype=torch.bfloat16):
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     model = AutoModelForCausalLM.from_pretrained(
-        str(model_dir), local_files_only=True, torch_dtype=dtype, attn_implementation="eager"
+        str(model_dir), local_files_only=True, dtype=dtype, attn_implementation="eager"
     )
     model.to(device).eval()
     for p in model.parameters():

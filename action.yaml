@@ -1,6 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 action: submit
-gpus: 1
-test: true
+gpus: 2
+test: false
 milestone: core_claim_plus
-notes: "Smoke test of the hardened gym: build unprotected test/dev outputs, tiny SFT/GRPO, train+test evaluator incl. rejected shortcut policies, timings."
+notes: "Full hardening run: fixed fp32 Gumbel bug (u=1 -> inf noise forced random tokens / NaN on padded ids -> device assert) and eager-attention OOM (memory-bounded deterministic batches). Builds gym base outputs, SFT, GRPO 500 steps (CT-1 random/top-k, CT-2 SFT/paired x2 seeds), baselines/variants/shortcuts through dev + hidden-test evaluators, then solo reference eval."

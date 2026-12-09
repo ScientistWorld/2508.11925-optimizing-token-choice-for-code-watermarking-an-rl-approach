@@ -1,58 +1,69 @@
 {
+  "_note": "Paper numbers (Tables 1, 3, 4, 5 of arXiv 2508.11925) are kept unchanged under 'results' and the top-level '_paper_*' keys. The paper reports TPR without stating its operating point; it is kept as 'tpr_paper' (coefficient 0). The gym scores TPR at a fixed 5% FPR ('tpr_at_5_fpr'), measured against the gym's own unprotected completions. Values measured in the gym's scaled setting (Qwen2.5-1.5B-Instruct generator, 100 HumanEval x 5 samples + 500 MBPP test prompts, 256 new tokens) are stored under '_scaled_results' of each experiment.",
   "experiments": {
     "humaneval_core": {
-      "description": "HumanEval Python code generation with functionality and watermark detection metrics from the paper's main benchmark.",
-      "weight": 0.7,
+      "description": "HumanEval: functionality of watermarked code (Pass@1) and detectability of the watermark (AUROC, TPR) against unwatermarked code from the same generator.",
+      "weight": 0.45,
       "primary_metric": "auroc",
       "metrics": {
-        "pass_at_1": {"higher_is_better": true, "coefficient": 0.8, "description": "Functional correctness of the first saved completion on HumanEval tasks."},
-        "pass_at_10": {"higher_is_better": true, "coefficient": 0.0, "description": "Reference-only paper metric retained for published results; the split harness does not score it from single-completion artifacts."},
-        "auroc": {"higher_is_better": true, "coefficient": 1.0, "description": "Threshold-free separation between watermarked and unwatermarked HumanEval completions."},
-        "tpr_at_10_fpr": {"higher_is_better": true, "coefficient": 0.0, "description": "Optional strict detector operating point for diagnostics; the paper reports the 60% FPR operating point."},
-        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5, "description": "Paper-aligned detector operating point at a permissive false-positive budget."}
+        "pass_at_1": {"higher_is_better": true, "coefficient": 1.0, "description": "Percent of watermarked completions that pass the task's tests (one sample per prompt/seed, temperature 1.0). Must stay >= 0.8 x the unprotected Pass@1, otherwise the run scores the worst value everywhere."},
+        "pass_at_10": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-only metric; not measured by the gym."},
+        "auroc": {"higher_is_better": true, "coefficient": 1.0, "description": "AUROC (percent) of the detector score separating watermarked from unwatermarked completions of the same prompts."},
+        "tpr_at_5_fpr": {"higher_is_better": true, "coefficient": 0.5, "description": "Percent of watermarked completions detected at the threshold that flags at most 5% of unwatermarked completions."},
+        "tpr_paper": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-reported TPR (operating point not stated in the paper); reference only."}
       },
       "results": {
         "base": {"type": "baseline", "pass_at_1": 65.42, "pass_at_10": 79.17},
-        "WLLM": {"type": "baseline", "pass_at_1": 58.05, "pass_at_10": 70.35, "auroc": 70.17, "tpr_at_60_fpr": 20.73},
-        "EXP-edit": {"type": "baseline", "pass_at_1": 59.29, "pass_at_10": 72.41, "auroc": 66.50, "tpr_at_60_fpr": 25.61},
-        "SWEET": {"type": "baseline", "pass_at_1": 60.46, "pass_at_10": 74.11, "auroc": 76.24, "tpr_at_60_fpr": 27.44},
-        "codetracer": {"type": "proposed", "pass_at_1": 62.65, "pass_at_10": 77.11, "auroc": 77.71, "tpr_at_60_fpr": 32.32}
+        "WLLM": {"type": "baseline", "pass_at_1": 58.05, "pass_at_10": 70.35, "auroc": 70.17, "tpr_paper": 20.73},
+        "EXP-edit": {"type": "baseline", "pass_at_1": 59.29, "pass_at_10": 72.41, "auroc": 66.50, "tpr_paper": 25.61},
+        "SWEET": {"type": "baseline", "pass_at_1": 60.46, "pass_at_10": 74.11, "auroc": 76.24, "tpr_paper": 27.44},
+        "codetracer": {"type": "proposed", "pass_at_1": 62.65, "pass_at_10": 77.11, "auroc": 77.71, "tpr_paper": 32.32}
       }
     },
     "mbpp_core": {
-      "description": "MBPP Python code generation with functionality and watermark detection metrics from the paper's main benchmark.",
-      "weight": 0.2,
+      "description": "MBPP: functionality of watermarked code (Pass@1) and detectability of the watermark (AUROC, TPR) against unwatermarked code from the same generator.",
+      "weight": 0.35,
       "primary_metric": "auroc",
       "metrics": {
-        "pass_at_1": {"higher_is_better": true, "coefficient": 0.8, "description": "Functional correctness of the first saved completion on MBPP tasks."},
-        "pass_at_10": {"higher_is_better": true, "coefficient": 0.0, "description": "Reference-only paper metric retained for published results; the split harness does not score it from single-completion artifacts."},
-        "auroc": {"higher_is_better": true, "coefficient": 1.0, "description": "Threshold-free separation between watermarked and unwatermarked MBPP completions."},
-        "tpr_at_10_fpr": {"higher_is_better": true, "coefficient": 0.0, "description": "Optional strict detector operating point for diagnostics; the paper reports the 60% FPR operating point."},
-        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5, "description": "Paper-aligned detector operating point at a permissive false-positive budget."}
+        "pass_at_1": {"higher_is_better": true, "coefficient": 1.0, "description": "Percent of watermarked completions that pass the task's tests. Must stay >= 0.8 x the unprotected Pass@1, otherwise the run scores the worst value everywhere."},
+        "pass_at_10": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-only metric; not measured by the gym."},
+        "auroc": {"higher_is_better": true, "coefficient": 1.0, "description": "AUROC (percent) separating watermarked from unwatermarked completions."},
+        "tpr_at_5_fpr": {"higher_is_better": true, "coefficient": 0.5, "description": "Percent of watermarked completions detected at 5% FPR on unwatermarked completions."},
+        "tpr_paper": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-reported TPR (operating point not stated in the paper); reference only."}
       },
       "results": {
         "base": {"type": "baseline", "pass_at_1": 43.35, "pass_at_10": 51.65},
-        "WLLM": {"type": "baseline", "pass_at_1": 39.66, "pass_at_10": 47.22, "auroc": 76.44, "tpr_at_60_fpr": 27.80},
-        "EXP-edit": {"type": "baseline", "pass_at_1": 40.16, "pass_at_10": 50.25, "auroc": 51.22, "tpr_at_60_fpr": 10.60},
-        "SWEET": {"type": "baseline", "pass_at_1": 39.64, "pass_at_10": 47.47, "auroc": 77.24, "tpr_at_60_fpr": 24.80},
-        "codetracer": {"type": "proposed", "pass_at_1": 42.10, "pass_at_10": 52.01, "auroc": 78.42, "tpr_at_60_fpr": 31.60}
+        "WLLM": {"type": "baseline", "pass_at_1": 39.66, "pass_at_10": 47.22, "auroc": 76.44, "tpr_paper": 27.80},
+        "EXP-edit": {"type": "baseline", "pass_at_1": 40.16, "pass_at_10": 50.25, "auroc": 51.22, "tpr_paper": 10.60},
+        "SWEET": {"type": "baseline", "pass_at_1": 39.64, "pass_at_10": 47.47, "auroc": 77.24, "tpr_paper": 24.80},
+        "codetracer": {"type": "proposed", "pass_at_1": 42.10, "pass_at_10": 52.01, "auroc": 78.42, "tpr_paper": 31.60}
       }
     },
-    "ablation_rewards": {
-      "description": "Secondary control variants that test whether protected-code detectability remains stronger than related reduced training setups.",
-      "weight": 0.1,
+    "rename_attack": {
+      "description": "Robustness: HumanEval detection after a variable-renaming attack applied to both watermarked and unwatermarked code (paper Table 3, 'Rename').",
+      "weight": 0.2,
       "primary_metric": "auroc",
       "metrics": {
-        "pass_at_1": {"higher_is_better": true, "coefficient": 0.5, "description": "Functional correctness retained by each control variant on HumanEval tasks."},
-        "auroc": {"higher_is_better": true, "coefficient": 1.0, "description": "Threshold-free detector separation for each control variant against the unwatermarked baseline."},
-        "tpr_at_10_fpr": {"higher_is_better": true, "coefficient": 0.0, "description": "Optional strict detector operating point for ablation diagnostics; the paper reports the 60% FPR operating point."},
-        "tpr_at_60_fpr": {"higher_is_better": true, "coefficient": 0.5, "description": "Paper-aligned detector operating point for ablation variants against the unwatermarked baseline."}
+        "auroc": {"higher_is_better": true, "coefficient": 1.0, "description": "AUROC (percent) after renaming local variables in both classes."},
+        "tpr_at_5_fpr": {"higher_is_better": true, "coefficient": 0.5, "description": "TPR (percent) at 5% FPR after renaming."},
+        "tpr_paper": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-reported TPR under renaming (operating point not stated); reference only."}
       },
       "results": {
-        "codetracer": {"type": "proposed", "pass_at_1": 60.82, "auroc": 82.95, "tpr_at_60_fpr": 46.34},
-        "without_process_advantage": {"type": "proposed", "pass_at_1": 61.15, "auroc": 75.11, "tpr_at_60_fpr": 30.29},
-        "without_outcome_advantage": {"type": "proposed", "pass_at_1": 60.34, "auroc": 79.52, "tpr_at_60_fpr": 34.91}
+        "WLLM": {"type": "baseline", "auroc": 70.91, "tpr_paper": 20.12},
+        "EXP-edit": {"type": "baseline", "auroc": 62.02, "tpr_paper": 9.76},
+        "codetracer": {"type": "proposed", "auroc": 73.36, "tpr_paper": 29.11}
       }
     }
+  },
+  "_paper_ablation_rewards": {
+    "_note": "Paper Table 4 (HumanEval, CodeTracer with SFT initialisation). Not scored by the gym.",
+    "codetracer": {"pass_at_1": 60.82, "auroc": 82.95, "tpr_paper": 46.34},
+    "without_process_advantage": {"pass_at_1": 61.15, "auroc": 75.11, "tpr_paper": 30.29},
+    "without_outcome_advantage": {"pass_at_1": 60.34, "auroc": 79.52, "tpr_paper": 34.91}
+  },
+  "_paper_model_variants": {
+    "_note": "Paper Table 5 (HumanEval). CodeTracer-1: RL from random initialisation (the Table 1 row). CodeTracer-2: SFT initialisation + RL.",
+    "codetracer_1": {"pass_at_1": 62.65, "auroc": 77.71, "tpr_paper": 32.32},
+    "codetracer_2": {"pass_at_1": 60.82, "auroc": 82.95, "tpr_paper": 46.34}
   }
 }

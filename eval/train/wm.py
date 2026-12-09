@@ -178,12 +178,16 @@ def seed_for(salt: int, task_index: int, sample: int) -> int:
 
 
 def gumbel_noise(seeds: torch.Tensor, step: int, width: int) -> torch.Tensor:
-    """Gumbel(0,1) noise [B, width] from (seed, step, token id) only."""
+    """Gumbel(0,1) noise [B, width] from (seed, step, token id) only.
+
+    u is formed in float64: in float32 (2^24 - 1) + 0.5 rounds to 2^24, i.e.
+    u = 1 and infinite noise.
+    """
     h = combine(seeds, step)
     ids = torch.arange(width, device=seeds.device, dtype=torch.int64)
     hv = combine(h[:, None].expand(-1, width), ids[None, :].expand(seeds.shape[0], -1))
-    u = ((hv >> 8).to(torch.float32) + 0.5) / 16777216.0
-    return -torch.log(-torch.log(u))
+    u = ((hv >> 8).to(torch.float64) + 0.5) / 16777216.0
+    return (-torch.log(-torch.log(u))).to(torch.float32)
 
 
 def _context_hash(ctx: torch.Tensor, key: int) -> torch.Tensor:
@@ -316,6 +320,22 @@ def _ctx_rows(seqs: torch.Tensor, c: int) -> torch.Tensor:
     return seqs[:, -c:]
 
 
+PREFILL_BUDGET = 64 * 384 * 384  # rows x padded_prompt_len^2 per batch: bounds eager-attention memory
+
+
+def _batches(order: list[int], lens: list[int], max_rows: int) -> list[list[int]]:
+    """Deterministic batches over prompts sorted by length (same for every run on the same prompts)."""
+    out, cur = [], []
+    for i in order:
+        if cur and (len(cur) + 1 > max_rows or (len(cur) + 1) * lens[i] ** 2 > PREFILL_BUDGET):
+            out.append(cur)
+            cur = []
+        cur.append(i)
+    if cur:
+        out.append(cur)
+    return out
+
+
 @torch.no_grad()
 def generate(model, tokenizer, prompts: list[str], kinds: list[str], seeds: list[int], policy=None, cfg=None,
              batch_size: int = 64, max_new_tokens: int = MAX_NEW_TOKENS, log=print) -> list[str]:
@@ -325,9 +345,8 @@ def generate(model, tokenizer, prompts: list[str], kinds: list[str], seeds: list
     enc = [tokenizer.encode(p, add_special_tokens=False) for p in prompts]
     order = sorted(range(len(prompts)), key=lambda i: (len(enc[i]), i))
     texts: list[str] = [""] * len(prompts)
-    lm_width = model.lm_head.out_features
-    for b0 in range(0, len(order), batch_size):
-        rows = order[b0:b0 + batch_size]
+    n_done = 0
+    for rows in _batches(order, [len(e) for e in enc], batch_size):
         bsz = len(rows)
         max_len = max(len(enc[i]) for i in rows)
         ids = torch.full((bsz, max_len), pad_id, dtype=torch.long)
@@ -352,8 +371,8 @@ def generate(model, tokenizer, prompts: list[str], kinds: list[str], seeds: list
                 on = sw > 0
                 mask = green_mask(gl.float(), ctx, cfg) & on[:, None]
                 logits[:, :VOCAB_SIZE] += DELTA * mask.float()
-            logits[:, VOCAB_SIZE:] = -float("inf")
-            scores = logits / TEMPERATURE + gumbel_noise(seeds_t, step, lm_width)
+            # only real tokenizer ids can be sampled (the lm_head rows beyond len(tokenizer) are padding)
+            scores = logits[:, :VOCAB_SIZE] / TEMPERATURE + gumbel_noise(seeds_t, step, VOCAB_SIZE)
             nxt = scores.argmax(-1)
             done_t = torch.tensor(done, dtype=torch.bool, device=device)
             nxt = torch.where(done_t, torch.full_like(nxt, pad_id), nxt)
@@ -380,8 +399,9 @@ def generate(model, tokenizer, prompts: list[str], kinds: list[str], seeds: list
             logits = model.lm_head(out.last_hidden_state[:, -1, :]).float()
         for r, i in enumerate(rows):
             texts[i] = trim(tokenizer.decode(gen[r], skip_special_tokens=True), kinds[i])
+        n_done += bsz
         if log is not None:
-            log(f"  generated {min(b0 + batch_size, len(order))}/{len(order)}")
+            log(f"  generated {n_done}/{len(order)}")
     return texts
 
 
@@ -394,7 +414,7 @@ def load_generator(model_dir, device):
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     model = AutoModelForCausalLM.from_pretrained(
-        str(model_dir), local_files_only=True, torch_dtype=torch.float32, attn_implementation="eager"
+        str(model_dir), local_files_only=True, dtype=torch.float32, attn_implementation="eager"
     )
     model.to(device).eval()
     for p in model.parameters():

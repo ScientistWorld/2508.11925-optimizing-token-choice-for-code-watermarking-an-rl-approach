@@ -95,6 +95,8 @@ def main() -> None:
     save_steps = {int(s) for s in args.save_steps.split(",") if s.strip()}
     pad_id = tok.pad_token_id
     history = []
+    if 0 in save_steps:
+        save_policy(f"{args.out}.step0", policy)
 
     for step in range(args.steps):
         t0 = time.time()

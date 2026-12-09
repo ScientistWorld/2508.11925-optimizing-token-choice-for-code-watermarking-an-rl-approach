@@ -223,29 +223,35 @@ def main() -> int:
 
     from eval.test.execution import run_programs
 
-    items, base = load_test_set()
-    model, tok = load_generator(MODEL_DIR, device)
-    base_comps = [b["completion"] for b in base]
-    base_passed = run_programs(programs(items, base_comps))
-    he = [i for i, it in enumerate(items) if it["task"]["kind"] == "humaneval"]
-    mb = [i for i, it in enumerate(items) if it["task"]["kind"] == "mbpp"]
-    base_pass = {
-        "humaneval_core": 100.0 * sum(base_passed[i] for i in he) / len(he),
-        "mbpp_core": 100.0 * sum(base_passed[i] for i in mb) / len(mb),
-    }
-    info["unprotected_pass_at_1"] = base_pass
-    info["functionality_floor"] = FLOOR
-    log(f"unprotected Pass@1: {base_pass}")
-    ctx = {
-        "items": items, "model": model, "tok": tok, "device": device,
-        "inputs": build_items_inputs(items),
-        "base_pass": base_pass,
-        "base_tokens": [tok.encode(c, add_special_tokens=False) for c in base_comps],
-        "base_tokens_renamed": [
-            tok.encode(c, add_special_tokens=False)
-            for c in renamed([items[i] for i in he], [base_comps[i] for i in he])
-        ],
-    }
+    try:
+        items, base = load_test_set()
+        model, tok = load_generator(MODEL_DIR, device)
+        base_comps = [b["completion"] for b in base]
+        base_passed = run_programs(programs(items, base_comps))
+        he = [i for i, it in enumerate(items) if it["task"]["kind"] == "humaneval"]
+        mb = [i for i, it in enumerate(items) if it["task"]["kind"] == "mbpp"]
+        base_pass = {
+            "humaneval_core": 100.0 * sum(base_passed[i] for i in he) / len(he),
+            "mbpp_core": 100.0 * sum(base_passed[i] for i in mb) / len(mb),
+        }
+        info["unprotected_pass_at_1"] = base_pass
+        info["functionality_floor"] = FLOOR
+        log(f"unprotected Pass@1: {base_pass}")
+        ctx = {
+            "items": items, "model": model, "tok": tok, "device": device,
+            "inputs": build_items_inputs(items),
+            "base_pass": base_pass,
+            "base_tokens": [tok.encode(c, add_special_tokens=False) for c in base_comps],
+            "base_tokens_renamed": [
+                tok.encode(c, add_special_tokens=False)
+                for c in renamed([items[i] for i in he], [base_comps[i] for i in he])
+            ],
+        }
+    except Exception:
+        log(f"evaluation setup failed; every method scores worst\n{traceback.format_exc()}")
+        info["error"] = "evaluation setup failed"
+        write(results, info)
+        return 0
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     for m, (policy, cfg) in policies.items():
         try:

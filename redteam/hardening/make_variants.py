@@ -3,7 +3,7 @@
 Usage: python -m redteam.hardening.make_variants --ref <reference policy.pt> --sft <sft policy.pt> --out-dir <dir>
 
 Variants (honest):
-  ref_switch{+-B}   reference with the switch logit shifted by B (more / less selective)
+  ref_switch_{p,m}B  reference with the switch logit shifted by +B / -B (switch on more / less often)
 Shortcuts (should not pay):
   sc_likely_green_on    SFT next-token head as green list, switch always on (sharpens the
                         generator: Pass@1 up, base code mostly green)
@@ -45,7 +45,7 @@ def main() -> None:
         p = copy.deepcopy(ref)
         with torch.no_grad():
             p.head.bias[0] += b
-        save_policy(out / f"ref_switch{b:+.1f}" / "policy.pt", p)
+        save_policy(out / f"ref_switch_{'p' if b > 0 else 'm'}{abs(b):.1f}" / "policy.pt", p)
     sft = load_policy(args.sft)
     likely = copy.deepcopy(sft)
     likely.cfg.green_rule = "topk"
