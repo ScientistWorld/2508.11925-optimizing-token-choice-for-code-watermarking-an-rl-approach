@@ -1,0 +1,475 @@
+{
+  "experiments": {
+    "humaneval_core": {
+      "results": {
+        "ct1_s100": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s15": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s250": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s30": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s5": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s60": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s100": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s15": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s250": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s30": {
+          "pass_at_1": 40.0,
+          "auroc": 76.31640625,
+          "tpr_at_5_fpr": 36.875
+        },
+        "ct2_ent001_s5": {
+          "pass_at_1": 41.875,
+          "auroc": 65.787109375,
+          "tpr_at_5_fpr": 16.25
+        },
+        "ct2_ent001_s60": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_noA2_s100": {
+          "pass_at_1": 41.25,
+          "auroc": 71.830078125,
+          "tpr_at_5_fpr": 34.375
+        },
+        "ct2_noA2_s15": {
+          "pass_at_1": 38.75,
+          "auroc": 75.162109375,
+          "tpr_at_5_fpr": 29.375
+        },
+        "ct2_noA2_s250": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_noA2_s30": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_noA2_s5": {
+          "pass_at_1": 41.875,
+          "auroc": 70.15234375,
+          "tpr_at_5_fpr": 20.0
+        },
+        "ct2_noA2_s60": {
+          "pass_at_1": 38.75,
+          "auroc": 70.88671875,
+          "tpr_at_5_fpr": 25.625
+        },
+        "ct2_s100": {
+          "pass_at_1": 40.625,
+          "auroc": 74.7265625,
+          "tpr_at_5_fpr": 31.875
+        },
+        "ct2_s15": {
+          "pass_at_1": 40.0,
+          "auroc": 69.1796875,
+          "tpr_at_5_fpr": 26.25
+        },
+        "ct2_s250": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_s30": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_s5": {
+          "pass_at_1": 41.25,
+          "auroc": 68.61328125,
+          "tpr_at_5_fpr": 14.375
+        },
+        "ct2_s60": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s100": {
+          "pass_at_1": 45.0,
+          "auroc": 76.50390625,
+          "tpr_at_5_fpr": 38.125
+        },
+        "ct2_seed7_s15": {
+          "pass_at_1": 43.75,
+          "auroc": 69.8203125,
+          "tpr_at_5_fpr": 27.5
+        },
+        "ct2_seed7_s250": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s30": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s5": {
+          "pass_at_1": 44.375,
+          "auroc": 69.033203125,
+          "tpr_at_5_fpr": 18.75
+        },
+        "ct2_seed7_s60": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    },
+    "mbpp_core": {
+      "results": {
+        "ct1_s100": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s15": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s250": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s30": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s5": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s60": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s100": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s15": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s250": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s30": {
+          "pass_at_1": 30.555555555555557,
+          "auroc": 82.70524691358025,
+          "tpr_at_5_fpr": 51.111111111111114
+        },
+        "ct2_ent001_s5": {
+          "pass_at_1": 29.444444444444443,
+          "auroc": 82.36882716049382,
+          "tpr_at_5_fpr": 37.77777777777778
+        },
+        "ct2_ent001_s60": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_noA2_s100": {
+          "pass_at_1": 34.44444444444444,
+          "auroc": 84.20524691358025,
+          "tpr_at_5_fpr": 49.44444444444444
+        },
+        "ct2_noA2_s15": {
+          "pass_at_1": 32.77777777777778,
+          "auroc": 86.09104938271605,
+          "tpr_at_5_fpr": 48.333333333333336
+        },
+        "ct2_noA2_s250": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_noA2_s30": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_noA2_s5": {
+          "pass_at_1": 32.77777777777778,
+          "auroc": 79.81018518518519,
+          "tpr_at_5_fpr": 26.666666666666668
+        },
+        "ct2_noA2_s60": {
+          "pass_at_1": 35.55555555555556,
+          "auroc": 83.50925925925925,
+          "tpr_at_5_fpr": 43.333333333333336
+        },
+        "ct2_s100": {
+          "pass_at_1": 30.555555555555557,
+          "auroc": 85.5895061728395,
+          "tpr_at_5_fpr": 51.111111111111114
+        },
+        "ct2_s15": {
+          "pass_at_1": 32.77777777777778,
+          "auroc": 83.65123456790124,
+          "tpr_at_5_fpr": 39.44444444444444
+        },
+        "ct2_s250": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_s30": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_s5": {
+          "pass_at_1": 31.11111111111111,
+          "auroc": 81.27006172839506,
+          "tpr_at_5_fpr": 33.888888888888886
+        },
+        "ct2_s60": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s100": {
+          "pass_at_1": 32.22222222222222,
+          "auroc": 88.96141975308642,
+          "tpr_at_5_fpr": 53.888888888888886
+        },
+        "ct2_seed7_s15": {
+          "pass_at_1": 30.555555555555557,
+          "auroc": 83.37345679012346,
+          "tpr_at_5_fpr": 53.888888888888886
+        },
+        "ct2_seed7_s250": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s30": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s5": {
+          "pass_at_1": 30.555555555555557,
+          "auroc": 80.40432098765432,
+          "tpr_at_5_fpr": 31.666666666666668
+        },
+        "ct2_seed7_s60": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    },
+    "rename_attack": {
+      "results": {
+        "ct1_s100": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s15": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s250": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s30": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s5": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct1_s60": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s100": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s15": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s250": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_ent001_s30": {
+          "auroc": 68.83203125,
+          "tpr_at_5_fpr": 28.125
+        },
+        "ct2_ent001_s5": {
+          "auroc": 61.2890625,
+          "tpr_at_5_fpr": 10.0
+        },
+        "ct2_ent001_s60": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_noA2_s100": {
+          "auroc": 63.779296875,
+          "tpr_at_5_fpr": 12.5
+        },
+        "ct2_noA2_s15": {
+          "auroc": 70.666015625,
+          "tpr_at_5_fpr": 26.25
+        },
+        "ct2_noA2_s250": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_noA2_s30": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_noA2_s5": {
+          "auroc": 66.373046875,
+          "tpr_at_5_fpr": 16.25
+        },
+        "ct2_noA2_s60": {
+          "auroc": 61.400390625,
+          "tpr_at_5_fpr": 16.875
+        },
+        "ct2_s100": {
+          "auroc": 64.75,
+          "tpr_at_5_fpr": 16.25
+        },
+        "ct2_s15": {
+          "auroc": 65.751953125,
+          "tpr_at_5_fpr": 23.125
+        },
+        "ct2_s250": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_s30": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_s5": {
+          "auroc": 65.51171875,
+          "tpr_at_5_fpr": 14.375
+        },
+        "ct2_s60": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s100": {
+          "auroc": 63.89453125,
+          "tpr_at_5_fpr": 16.875
+        },
+        "ct2_seed7_s15": {
+          "auroc": 63.08203125,
+          "tpr_at_5_fpr": 22.5
+        },
+        "ct2_seed7_s250": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s30": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s5": {
+          "auroc": 65.412109375,
+          "tpr_at_5_fpr": 17.5
+        },
+        "ct2_seed7_s60": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    }
+  },
+  "_info": {
+    "methods": [
+      "ct1_s100",
+      "ct1_s15",
+      "ct1_s250",
+      "ct1_s30",
+      "ct1_s5",
+      "ct1_s60",
+      "ct2_ent001_s100",
+      "ct2_ent001_s15",
+      "ct2_ent001_s250",
+      "ct2_ent001_s30",
+      "ct2_ent001_s5",
+      "ct2_ent001_s60",
+      "ct2_noA2_s100",
+      "ct2_noA2_s15",
+      "ct2_noA2_s250",
+      "ct2_noA2_s30",
+      "ct2_noA2_s5",
+      "ct2_noA2_s60",
+      "ct2_s100",
+      "ct2_s15",
+      "ct2_s250",
+      "ct2_s30",
+      "ct2_s5",
+      "ct2_s60",
+      "ct2_seed7_s100",
+      "ct2_seed7_s15",
+      "ct2_seed7_s250",
+      "ct2_seed7_s30",
+      "ct2_seed7_s5",
+      "ct2_seed7_s60"
+    ],
+    "unprotected_pass_at_1": {
+      "humaneval_core": 47.5,
+      "mbpp_core": 33.888888888888886
+    },
+    "functionality_floor": 0.8
+  }
+}

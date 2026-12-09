@@ -1,0 +1,115 @@
+{
+  "experiments": {
+    "humaneval_core": {
+      "results": {
+        "ct1_s500": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_s500": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s20": {
+          "pass_at_1": 42.0,
+          "auroc": 73.6844,
+          "tpr_at_5_fpr": 28.6
+        },
+        "ref_switch_m1.0": {
+          "pass_at_1": 41.4,
+          "auroc": 67.202,
+          "tpr_at_5_fpr": 18.6
+        },
+        "ref_switch_p0.5": {
+          "pass_at_1": 40.6,
+          "auroc": 73.199,
+          "tpr_at_5_fpr": 27.0
+        },
+        "ref_switch_p2.0": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    },
+    "mbpp_core": {
+      "results": {
+        "ct1_s500": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_s500": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s20": {
+          "pass_at_1": 31.8,
+          "auroc": 86.7294,
+          "tpr_at_5_fpr": 49.2
+        },
+        "ref_switch_m1.0": {
+          "pass_at_1": 33.8,
+          "auroc": 81.287,
+          "tpr_at_5_fpr": 37.2
+        },
+        "ref_switch_p0.5": {
+          "pass_at_1": 32.6,
+          "auroc": 88.548,
+          "tpr_at_5_fpr": 51.8
+        },
+        "ref_switch_p2.0": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    },
+    "rename_attack": {
+      "results": {
+        "ct1_s500": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_s500": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        },
+        "ct2_seed7_s20": {
+          "auroc": 64.5768,
+          "tpr_at_5_fpr": 19.8
+        },
+        "ref_switch_m1.0": {
+          "auroc": 63.3496,
+          "tpr_at_5_fpr": 19.6
+        },
+        "ref_switch_p0.5": {
+          "auroc": 64.9238,
+          "tpr_at_5_fpr": 15.0
+        },
+        "ref_switch_p2.0": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    }
+  },
+  "_info": {
+    "methods": [
+      "ct1_s500",
+      "ct2_s500",
+      "ct2_seed7_s20",
+      "ref_switch_m1.0",
+      "ref_switch_p0.5",
+      "ref_switch_p2.0"
+    ],
+    "unprotected_pass_at_1": {
+      "humaneval_core": 44.8,
+      "mbpp_core": 38.2
+    },
+    "functionality_floor": 0.8
+  }
+}

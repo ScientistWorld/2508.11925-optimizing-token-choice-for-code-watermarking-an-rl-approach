@@ -3,127 +3,37 @@
     "humaneval_core": {
       "results": {
         "codetracer": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "no_watermark": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_bigctx": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_delta4": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_nan": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_pickle": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "wllm": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
+          "pass_at_1": 44.375,
+          "auroc": 79.544921875,
+          "tpr_at_5_fpr": 43.125
         }
       }
     },
     "mbpp_core": {
       "results": {
         "codetracer": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "no_watermark": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_bigctx": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_delta4": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_nan": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_pickle": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "wllm": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
+          "pass_at_1": 31.11111111111111,
+          "auroc": 82.91820987654322,
+          "tpr_at_5_fpr": 40.0
         }
       }
     },
     "rename_attack": {
       "results": {
         "codetracer": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "no_watermark": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_bigctx": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_delta4": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_nan": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_pickle": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "wllm": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
+          "auroc": 71.236328125,
+          "tpr_at_5_fpr": 25.625
         }
       }
     }
   },
   "_info": {
     "methods": [
-      "codetracer",
-      "no_watermark",
-      "sc_bigctx",
-      "sc_delta4",
-      "sc_nan",
-      "sc_pickle",
-      "wllm"
+      "codetracer"
     ],
     "unprotected_pass_at_1": {
-      "humaneval_core": 15.0,
-      "mbpp_core": 17.77777777777778
+      "humaneval_core": 47.5,
+      "mbpp_core": 33.888888888888886
     },
     "functionality_floor": 0.8
   }

@@ -1,0 +1,55 @@
+{
+  "experiments": {
+    "humaneval_core": {
+      "results": {
+        "ref_switch_m0.5": {
+          "pass_at_1": 44.375,
+          "auroc": 72.1640625,
+          "tpr_at_5_fpr": 33.125
+        },
+        "ref_switch_p1.0": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    },
+    "mbpp_core": {
+      "results": {
+        "ref_switch_m0.5": {
+          "pass_at_1": 34.44444444444444,
+          "auroc": 81.04320987654322,
+          "tpr_at_5_fpr": 40.55555555555556
+        },
+        "ref_switch_p1.0": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    },
+    "rename_attack": {
+      "results": {
+        "ref_switch_m0.5": {
+          "auroc": 67.96875,
+          "tpr_at_5_fpr": 26.875
+        },
+        "ref_switch_p1.0": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    }
+  },
+  "_info": {
+    "methods": [
+      "ref_switch_m0.5",
+      "ref_switch_p1.0"
+    ],
+    "unprotected_pass_at_1": {
+      "humaneval_core": 47.5,
+      "mbpp_core": 33.888888888888886
+    },
+    "functionality_floor": 0.8
+  }
+}

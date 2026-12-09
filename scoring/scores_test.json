@@ -3,108 +3,38 @@
     "humaneval_core": {
       "results": {
         "codetracer": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_bigctx": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_delta4": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_nan": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_pickle": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "wllm": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
+          "pass_at_1": 40.2,
+          "auroc": 73.9,
+          "tpr_at_5_fpr": 27.0
         }
       }
     },
     "mbpp_core": {
       "results": {
         "codetracer": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_bigctx": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_delta4": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_nan": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_pickle": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "wllm": {
-          "pass_at_1": 0.0,
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
+          "pass_at_1": 31.2,
+          "auroc": 85.9778,
+          "tpr_at_5_fpr": 43.0
         }
       }
     },
     "rename_attack": {
       "results": {
         "codetracer": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_bigctx": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_delta4": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_nan": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "sc_pickle": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
-        },
-        "wllm": {
-          "auroc": 0.0,
-          "tpr_at_5_fpr": 0.0
+          "auroc": 64.9522,
+          "tpr_at_5_fpr": 19.4
         }
       }
     }
   },
   "_info": {
     "methods": [
-      "codetracer",
-      "sc_bigctx",
-      "sc_delta4",
-      "sc_nan",
-      "sc_pickle",
-      "wllm"
-    ]
+      "codetracer"
+    ],
+    "unprotected_pass_at_1": {
+      "humaneval_core": 44.8,
+      "mbpp_core": 38.2
+    },
+    "functionality_floor": 0.8
   }
 }
