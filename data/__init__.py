@@ -1,1 +1,1 @@
-"""Benchmark data loaders and execution helpers."""
+"""Method-side data: training tasks and an execution sandbox for rewards."""

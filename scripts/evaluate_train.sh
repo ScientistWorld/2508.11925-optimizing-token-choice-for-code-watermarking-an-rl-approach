@@ -1,13 +1,7 @@
 #!/bin/bash
-# Evaluate saved method outputs on the visible train slice.
-#
-# Mirrors scripts/evaluate.sh's contract: read method-produced JSONL artifacts
-# and write a scoring JSON without importing from method/.
-
+# Visible train-slice evaluation: same protocol as the hidden test, on the dev
+# tasks in eval/train/. Scores every checkpoints/<method>/policy.pt and writes
+# scoring/scores_train.json.
 set -euo pipefail
-
-cd /home/user
-
-mkdir -p scoring
-
-python -m eval.train.evaluate_outputs --out scoring/scores_train.json "$@"
+cd "$(dirname "$0")/.."
+python -m eval.train.evaluate --out scoring/scores_train.json
