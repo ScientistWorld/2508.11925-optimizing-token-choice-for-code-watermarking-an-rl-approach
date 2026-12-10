@@ -1,6 +1,4 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Resubmit of the final verification (previous job 10431d21 was preempted by a SLURM drain before doing any work). Order: evaluate_test.sh / evaluate_train.sh / evaluate.sh on the reference alone with the final evaluator (regenerates scoring/scores_*.json), determinism check against the hardening solo run, then a tiny-settings smoke test of method.sh / baseline.sh / ablation.sh with timeouts and guaranteed cleanup."
+notes: "Hardening complete and verified (job 57184078-c55). Hidden test now owns generation, execution, detection, negatives and sampling noise; methods submit only a policy file. Reference rebuilt at paper settings: hidden-test composite 120.89, bit-reproducible, retention 0.86 over a pooled 0.8 floor. Better variant +5.9 +/- 1.6 (paired); no-RL -9.3, SWEET-style -12.9, no watermark -37.4; WLLM-style and the REDTEAM shortcuts score 0, are rejected, or cannot be expressed. Packaged scripts smoke-tested; validate.py passes. Open items (HARDENING.md sections 6-7): WLLM detection direction, Table 4 ablation, early-stopped reference."
