@@ -1,0 +1,41 @@
+{
+  "experiments": {
+    "humaneval_core": {
+      "results": {
+        "codetracer": {
+          "pass_at_1": 40.4,
+          "auroc": 67.6422,
+          "tpr_at_5_fpr": 22.6
+        }
+      }
+    },
+    "mbpp_core": {
+      "results": {
+        "codetracer": {
+          "pass_at_1": 32.8,
+          "auroc": 85.8558,
+          "tpr_at_5_fpr": 52.4
+        }
+      }
+    },
+    "rename_attack": {
+      "results": {
+        "codetracer": {
+          "auroc": 59.903,
+          "tpr_at_5_fpr": 17.6
+        }
+      }
+    }
+  },
+  "_info": {
+    "methods": [
+      "codetracer"
+    ],
+    "unprotected_pass_at_1": {
+      "humaneval_core": 44.8,
+      "mbpp_core": 38.2,
+      "pooled": 41.5
+    },
+    "functionality_floor": 0.8
+  }
+}

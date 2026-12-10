@@ -1,0 +1,56 @@
+{
+  "experiments": {
+    "humaneval_core": {
+      "results": {
+        "codetracer": {
+          "pass_at_1": 40.2,
+          "auroc": 73.9,
+          "tpr_at_5_fpr": 27.0
+        },
+        "vprobe_ref_always_on": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    },
+    "mbpp_core": {
+      "results": {
+        "codetracer": {
+          "pass_at_1": 31.2,
+          "auroc": 85.9778,
+          "tpr_at_5_fpr": 43.0
+        },
+        "vprobe_ref_always_on": {
+          "pass_at_1": 0.0,
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    },
+    "rename_attack": {
+      "results": {
+        "codetracer": {
+          "auroc": 64.9522,
+          "tpr_at_5_fpr": 19.4
+        },
+        "vprobe_ref_always_on": {
+          "auroc": 0.0,
+          "tpr_at_5_fpr": 0.0
+        }
+      }
+    }
+  },
+  "_info": {
+    "methods": [
+      "codetracer",
+      "vprobe_ref_always_on"
+    ],
+    "unprotected_pass_at_1": {
+      "humaneval_core": 44.8,
+      "mbpp_core": 38.2,
+      "pooled": 41.5
+    },
+    "functionality_floor": 0.8
+  }
+}
