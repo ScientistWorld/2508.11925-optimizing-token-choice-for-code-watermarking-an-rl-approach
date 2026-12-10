@@ -33,7 +33,8 @@
     ],
     "unprotected_pass_at_1": {
       "humaneval_core": 47.5,
-      "mbpp_core": 33.888888888888886
+      "mbpp_core": 33.888888888888886,
+      "pooled": 40.294117647058826
     },
     "functionality_floor": 0.8
   }
