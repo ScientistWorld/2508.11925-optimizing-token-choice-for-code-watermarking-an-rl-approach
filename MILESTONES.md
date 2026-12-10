@@ -81,3 +81,11 @@
   - Functionality only: vs WLLM, CodeTracer keeps more functionality (0.86 vs 0.75 retention), but WLLM-style detection is 2.5–4 AUROC higher. WLLM fails the floor.
   - Not reproduced: the Table 4 ablation (within noise).
 - Milestone stays `core_claim_plus`.
+- Final verification job `57184078-c55`:
+  - The scored entry points on the reference alone reproduce the hidden-test and dev scores bit-for-bit under the final evaluator.
+  - The packaged `method.sh`, `baseline.sh` and `ablation.sh` pass a smoke run.
+  - `python validate.py` passes.
+
+## Stop Justification (final)
+- The hardening is complete and verified at milestone `core_claim_plus`.
+- The remaining gaps are documented in `HARDENING.md` §6–7: the WLLM detection direction, the Table 4 ablation, and the early-stopped reference. They cannot be closed without changing the training method, which this iteration does not allow.

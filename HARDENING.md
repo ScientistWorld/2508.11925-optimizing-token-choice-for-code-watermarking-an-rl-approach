@@ -1,6 +1,12 @@
 # Hardening report: CodeTracer code-watermarking gym (2508.11925)
 
-This report answers `REDTEAM.md`. Every "after" number is from the final hidden test (`eval/test/evaluate.py`) or the visible dev evaluator (`eval/train/evaluate.py`), run in jobs `77644532-be5` (full run) and the final verification job.
+This report answers `REDTEAM.md`. Every "after" number is from the final hidden test (`eval/test/evaluate.py`) or the visible dev evaluator (`eval/train/evaluate.py`), run in jobs `77644532-be5` (full run) and `57184078-c55` (final verification).
+
+**Final verification (`57184078-c55`).**
+- `scripts/evaluate_test.sh`, `evaluate_train.sh` and `evaluate.sh` ran with only `checkpoints/codetracer/` installed, using the final evaluator code (pooled floor). They regenerated `scoring/scores_{test,train}.json` and `scores.json`, all with rc 0.
+- The test and train values are bit-identical to the full run's solo evaluation; the hidden-test composite is 120.89.
+- A tiny-settings smoke run of `scripts/method.sh` (SFT, GRPO, dev selection, install), `baseline.sh` and `ablation.sh` completed with rc 0. Everything it installed was removed afterwards.
+- Logs: `logs/hardening/verify/`.
 
 Per-completion rows (pass flag, z of the protected completion, z of the paired unprotected completion, both again after renaming) were saved for every policy. `redteam/hardening/analyze.py` recomputes every metric from those rows with the slice's own metric code and the final floor. It also runs a paired bootstrap over tasks (400 resamples; a HumanEval task carries its 5 samples).
 
