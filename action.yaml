@@ -1,6 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 action: submit
-gpus: 2
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening run v3 (coder generator; base outputs + SFT reused). Paired rule: rollouts use deterministic paired lists (Gumbel re-pairing decoupled R2/R3 from detection, training z~0). GRPO 500 steps x5 (CT-2 ent 1 / 0.01, seed replicate, Table-4 w/o-A2 ablation, CT-1) with dense early checkpoints; every checkpoint through dev; reference = best (config, step>=5); replicate + ablation at same step, variants, baselines through hidden test; solo reference eval."
+notes: "Resubmit of the final verification (previous job 10431d21 was preempted by a SLURM drain before doing any work). Order: evaluate_test.sh / evaluate_train.sh / evaluate.sh on the reference alone with the final evaluator (regenerates scoring/scores_*.json), determinism check against the hardening solo run, then a tiny-settings smoke test of method.sh / baseline.sh / ablation.sh with timeouts and guaranteed cleanup."
